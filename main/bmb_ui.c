@@ -26,6 +26,8 @@ static void bmb_trace(const char *msg)
 }
 
 #include "bundle_gsp.h"
+#include "bmb_lang.h"
+#include "bmb_lang_strings.h"
 
 /* Host-only diagnostics: log the decoded callback action of every event. */
 static void bmb_trace_event(const esp_gsp_event_t *event)
@@ -159,7 +161,8 @@ static void show_page(esp_gsp_handle_t ui, int page)
     bmb_state_unlock();
     if (s_stop_armed) {
         s_stop_armed = false;
-        set_text(ui, gsp_bmb_ctrl_stop_btn_lbl_set_text, "停止打印");
+        set_text(ui, gsp_bmb_ctrl_stop_btn_lbl_set_text,
+                 bmb_lang_str(BMB_S_STOP_LABEL));
     }
     apply_page(ui);
 }
@@ -184,6 +187,116 @@ static const char *model_name(const bmb_state_t *model)
         return "H2D";
     }
     return model->dev_id[0] != '\0' ? model->dev_id : "";
+}
+
+static const char *lang_link(bmb_link_t link)
+{
+    switch (link) {
+    case BMB_LINK_ONLINE: return bmb_lang_str(BMB_S_LINK_ONLINE);
+    case BMB_LINK_CONNECTING: return bmb_lang_str(BMB_S_LINK_CONNECTING);
+    case BMB_LINK_OFFLINE: break;
+    }
+    return bmb_lang_str(BMB_S_LINK_OFFLINE);
+}
+
+static const char *lang_print_state(bmb_print_state_t state)
+{
+    switch (state) {
+    case BMB_PRINT_IDLE: return bmb_lang_str(BMB_S_ST_IDLE);
+    case BMB_PRINT_PREPARE: return bmb_lang_str(BMB_S_ST_PREPARE);
+    case BMB_PRINT_SLICING: return bmb_lang_str(BMB_S_ST_SLICING);
+    case BMB_PRINT_RUNNING: return bmb_lang_str(BMB_S_ST_RUNNING);
+    case BMB_PRINT_PAUSE: return bmb_lang_str(BMB_S_ST_PAUSE);
+    case BMB_PRINT_FINISH: return bmb_lang_str(BMB_S_ST_FINISH);
+    case BMB_PRINT_ERROR: return bmb_lang_str(BMB_S_ST_ERROR);
+    case BMB_PRINT_OTHER: break;
+    }
+    return bmb_lang_str(BMB_S_ST_OTHER);
+}
+
+/* The model stores control-status text in Chinese (canonical, asserted by the
+ * command regressions); map it to the active language at render time. Keep
+ * these literals byte-identical to bmb_command.c / bmb_mqtt.c. */
+static const char *lang_ctrl_status(const bmb_state_t *model, char *buf,
+                                    size_t cap)
+{
+    const char *raw = model->ctrl_status[0] ? model->ctrl_status : NULL;
+    if (!raw) return bmb_lang_str(BMB_S_CS_READY);
+    if (bmb_lang_get() == BMB_LANG_ZH) return raw;
+    if (strcmp(raw, "发送中") == 0) return bmb_lang_str(BMB_S_CS_SENDING);
+    if (strcmp(raw, "打印机已确认") == 0) return bmb_lang_str(BMB_S_CS_CONFIRMED);
+    if (strcmp(raw, "被拒绝，请检查打印机") == 0) {
+        return bmb_lang_str(BMB_S_CS_REJECTED_GENERIC);
+    }
+    if (strncmp(raw, "被拒绝:", 10) == 0) {
+        snprintf(buf, cap, bmb_lang_str(BMB_S_CS_REJECTED_FMT), raw + 10);
+        return buf;
+    }
+    if (strcmp(raw, "无响应，请检查打印机") == 0) {
+        return bmb_lang_str(BMB_S_CS_NO_RESPONSE);
+    }
+    if (strcmp(raw, "已取消") == 0) return bmb_lang_str(BMB_S_CS_CANCELED);
+    if (strcmp(raw, "连接已断开") == 0) return bmb_lang_str(BMB_S_CS_DISCONNECTED);
+    if (strcmp(raw, "发送失败") == 0) return bmb_lang_str(BMB_S_CS_SEND_FAILED);
+    if (strcmp(raw, "连接失败") == 0) return bmb_lang_str(BMB_S_CS_CONN_FAILED);
+    return raw;
+}
+
+/* One pass over every static label so a language switch (or the deferred
+ * first frame) renders the whole chrome in the active language. Failures are
+ * remembered; the next switch or restart re-applies them. */
+static void apply_static_labels(esp_gsp_handle_t ui)
+{
+    char slot[16];
+    set_text(ui, gsp_bmb_set_btn_lbl_set_text, bmb_lang_str(BMB_S_TOP_SETTINGS));
+    set_text(ui, gsp_bmb_link_rst_btn_lbl_set_text,
+             bmb_lang_str(BMB_S_TOP_RECONNECT));
+    set_text(ui, gsp_bmb_ctrl_open_btn_lbl_set_text,
+             bmb_lang_str(BMB_S_PRINT_CONTROL));
+    set_text(ui, gsp_bmb_ams_open_btn_lbl_set_text, bmb_lang_str(BMB_S_AMS));
+    set_text(ui, gsp_bmb_qk_ams_btn_lbl_set_text, bmb_lang_str(BMB_S_AMS));
+    set_text(ui, gsp_bmb_qk_ctrl_btn_lbl_set_text, bmb_lang_str(BMB_S_CONTROL));
+    set_text(ui, gsp_bmb_finish_ok_lbl_set_text, bmb_lang_str(BMB_S_ALERT_OK));
+    set_text(ui, gsp_bmb_ctrl_title_set_text, bmb_lang_str(BMB_S_CTRL_TITLE));
+    set_text(ui, gsp_bmb_ctrl_hint_set_text, bmb_lang_str(BMB_S_CTRL_HINT));
+    set_text(ui, gsp_bmb_ctrl_pause_btn_lbl_set_text, bmb_lang_str(BMB_S_PAUSE));
+    set_text(ui, gsp_bmb_ctrl_stop_btn_lbl_set_text,
+             bmb_lang_str(BMB_S_STOP_LABEL));
+    set_text(ui, gsp_bmb_ctrl_resume_btn_lbl_set_text, bmb_lang_str(BMB_S_RESUME));
+    set_text(ui, gsp_bmb_ctrl_spd_btn_1_lbl_set_text,
+             bmb_lang_str(BMB_S_SPD_SILENT));
+    set_text(ui, gsp_bmb_ctrl_spd_btn_2_lbl_set_text,
+             bmb_lang_str(BMB_S_SPD_STANDARD));
+    set_text(ui, gsp_bmb_ctrl_spd_btn_3_lbl_set_text,
+             bmb_lang_str(BMB_S_SPD_SPORT));
+    set_text(ui, gsp_bmb_ctrl_back_btn_lbl_set_text, bmb_lang_str(BMB_S_BACK));
+    set_text(ui, gsp_bmb_ams_title_set_text, bmb_lang_str(BMB_S_AMS));
+    for (int i = 0; i < BMB_AMS_TRAYS; ++i) {
+        snprintf(slot, sizeof(slot), bmb_lang_str(BMB_S_SLOT_FMT), i + 1);
+        set_text(ui,
+                 i == 0 ? gsp_bmb_ams_slot_lbl_0_set_text :
+                 i == 1 ? gsp_bmb_ams_slot_lbl_1_set_text :
+                 i == 2 ? gsp_bmb_ams_slot_lbl_2_set_text :
+                 i == 3 ? gsp_bmb_ams_slot_lbl_3_set_text :
+                 i == 4 ? gsp_bmb_ams_slot_lbl_4_set_text :
+                 i == 5 ? gsp_bmb_ams_slot_lbl_5_set_text :
+                 i == 6 ? gsp_bmb_ams_slot_lbl_6_set_text :
+                          gsp_bmb_ams_slot_lbl_7_set_text,
+                 slot);
+    }
+    set_text(ui, gsp_bmb_ams_back_btn_lbl_set_text, bmb_lang_str(BMB_S_BACK));
+    set_text(ui, gsp_bmb_set_title_set_text, bmb_lang_str(BMB_S_SET_TITLE));
+    set_text(ui, gsp_bmb_set_ip_btn_lbl_set_text, bmb_lang_str(BMB_S_EDIT_IP));
+    set_text(ui, gsp_bmb_set_code_btn_lbl_set_text, bmb_lang_str(BMB_S_EDIT_CODE));
+    set_text(ui, gsp_bmb_set_save_btn_lbl_set_text,
+             bmb_lang_str(BMB_S_SAVE_CONNECT));
+    set_text(ui, gsp_bmb_set_lang_btn_lbl_set_text,
+             bmb_lang_str(BMB_S_LANG_BUTTON));
+    set_text(ui, gsp_bmb_set_back_btn_lbl_set_text, bmb_lang_str(BMB_S_BACK));
+    set_text(ui, gsp_bmb_pad_k_del_lbl_set_text, bmb_lang_str(BMB_S_KEY_DEL));
+    set_text(ui, gsp_bmb_pad_k_clr_lbl_set_text, bmb_lang_str(BMB_S_KEY_CLEAR));
+    set_text(ui, gsp_bmb_pad_k_ok_lbl_set_text, bmb_lang_str(BMB_S_KEY_OK));
+    set_text(ui, gsp_bmb_pad_k_cancel_lbl_set_text, bmb_lang_str(BMB_S_KEY_CANCEL));
 }
 
 /* H2D empty slots report remain 0 with an all-white color instead of -1. */
@@ -227,6 +340,9 @@ static void set_text(esp_gsp_handle_t ui,
     if (set == gsp_bmb_##name##_set_text) bmb_observe_text(#name, text)
     OBSERVE_TEXT(link_lbl);
     OBSERVE_TEXT(state_lbl);
+    OBSERVE_TEXT(nozzle_lbl);
+    OBSERVE_TEXT(bed_lbl);
+    OBSERVE_TEXT(chamber_lbl);
     OBSERVE_TEXT(task2_lbl);
     OBSERVE_TEXT(layer_lbl);
     OBSERVE_TEXT(prog_hint);
@@ -254,34 +370,35 @@ static void set_text(esp_gsp_handle_t ui,
 static void refresh(esp_gsp_handle_t ui)
 {
     char buf[80];
+    char csbuf[48];
     /* One coherent snapshot avoids holding the lock during GSP calls. This
      * aggregate fits the configured 12 KiB render-task stack budget. */
     bmb_state_lock();
     const bmb_state_t model = *s_model;
     bmb_state_unlock();
 
-    snprintf(buf, sizeof(buf), "%s %s", bmb_link_text(model.link),
+    snprintf(buf, sizeof(buf), "%s %s", lang_link(model.link),
              model.link == BMB_LINK_ONLINE ? model_name(&model) : "");
     set_text(ui, gsp_bmb_link_lbl_set_text, buf);
-    snprintf(buf, sizeof(buf), "状态  %s",
-             bmb_print_state_text(model.print_state));
+    snprintf(buf, sizeof(buf), "%s  %s", bmb_lang_str(BMB_S_PREFIX_STATE),
+             lang_print_state(model.print_state));
     set_text(ui, gsp_bmb_state_lbl_set_text, buf);
     snprintf(buf, sizeof(buf), "%u%%", (unsigned)model.percent);
     set_text(ui, gsp_bmb_pct_lbl_set_text, buf);
     remember(ui, gsp_bmb_prog_set_value(ui, model.percent));
 
     if (model.has_task) {
-        snprintf(buf, sizeof(buf), "任务  %s", model.task);
+        snprintf(buf, sizeof(buf), bmb_lang_str(BMB_S_TASK_FMT), model.task);
     } else {
-        snprintf(buf, sizeof(buf), "暂无任务");
+        snprintf(buf, sizeof(buf), "%s", bmb_lang_str(BMB_S_TASK_NONE));
     }
     set_text(ui, gsp_bmb_task2_lbl_set_text, buf);
 
     if (model.layers > 0) {
-        snprintf(buf, sizeof(buf), "层  %u / %u", (unsigned)model.layer,
-                 (unsigned)model.layers);
+        snprintf(buf, sizeof(buf), bmb_lang_str(BMB_S_LAYER_FMT),
+                 (unsigned)model.layer, (unsigned)model.layers);
     } else {
-        snprintf(buf, sizeof(buf), "层  - / -");
+        snprintf(buf, sizeof(buf), "%s", bmb_lang_str(BMB_S_LAYER_NONE));
     }
     const uint32_t remain_age = bmb_now_ms() - model.remaining_updated_ms;
     const bool eta_valid = model.print_state == BMB_PRINT_RUNNING &&
@@ -294,7 +411,7 @@ static void refresh(esp_gsp_handle_t ui)
         const int64_t seconds = estimate > 0 ? estimate : 0;
         const unsigned minutes = (unsigned)((seconds + 59) / 60);
         size_t len = strlen(buf);
-        snprintf(buf + len, sizeof(buf) - len, "  剩余 %uh%02um",
+        snprintf(buf + len, sizeof(buf) - len, bmb_lang_str(BMB_S_ETA_LEFT),
                  minutes / 60, minutes % 60);
         time_t now = time(NULL);
 #ifndef ESP_PLATFORM
@@ -305,7 +422,8 @@ static void refresh(esp_gsp_handle_t ui)
             struct tm tm_eta;
             if (local_time(&eta, &tm_eta)) {
                 len = strlen(buf);
-                snprintf(buf + len, sizeof(buf) - len, "  预计 %02d:%02d",
+                snprintf(buf + len, sizeof(buf) - len,
+                         bmb_lang_str(BMB_S_ETA_CLOCK),
                          tm_eta.tm_hour, tm_eta.tm_min);
             }
         }
@@ -313,55 +431,62 @@ static void refresh(esp_gsp_handle_t ui)
     set_text(ui, gsp_bmb_layer_lbl_set_text, buf);
 
     if (model.nozzle > 0 || model.nozzle_target > 0) {
-        snprintf(buf, sizeof(buf), "喷嘴 %d°/%d°", (int)model.nozzle,
-                 (int)model.nozzle_target);
+        snprintf(buf, sizeof(buf), bmb_lang_str(BMB_S_TEMP_NOZZLE),
+                 (int)model.nozzle, (int)model.nozzle_target);
     } else {
-        snprintf(buf, sizeof(buf), "喷嘴 --");
+        snprintf(buf, sizeof(buf), "%s", bmb_lang_str(BMB_S_TEMP_NOZZLE_NONE));
     }
     set_text(ui, gsp_bmb_nozzle_lbl_set_text, buf);
     if (model.bed > 0 || model.bed_target > 0) {
-        snprintf(buf, sizeof(buf), "热床 %d°/%d°", (int)model.bed,
-                 (int)model.bed_target);
+        snprintf(buf, sizeof(buf), bmb_lang_str(BMB_S_TEMP_BED),
+                 (int)model.bed, (int)model.bed_target);
     } else {
-        snprintf(buf, sizeof(buf), "热床 --");
+        snprintf(buf, sizeof(buf), "%s", bmb_lang_str(BMB_S_TEMP_BED_NONE));
     }
     set_text(ui, gsp_bmb_bed_lbl_set_text, buf);
     if (model.chamber > 0) {
-        snprintf(buf, sizeof(buf), "腔体 %d°", (int)model.chamber);
+        snprintf(buf, sizeof(buf), bmb_lang_str(BMB_S_TEMP_CHAMBER),
+                 (int)model.chamber);
     } else {
-        snprintf(buf, sizeof(buf), "腔体 --");
+        snprintf(buf, sizeof(buf), "%s", bmb_lang_str(BMB_S_TEMP_CHAMBER_NONE));
     }
     set_text(ui, gsp_bmb_chamber_lbl_set_text, buf);
 
     /* Control status line (also shown while busy). */
-    set_text(ui, gsp_bmb_ctrl_status_lbl_set_text,
-             model.ctrl_status[0] != '\0' ? model.ctrl_status : "就绪");
+    const char *ctrl_text = lang_ctrl_status(&model, csbuf, sizeof(csbuf));
+    set_text(ui, gsp_bmb_ctrl_status_lbl_set_text, ctrl_text);
     set_text(ui, gsp_bmb_prog_hint_set_text,
-             model.ctrl_status[0] != '\0' ? model.ctrl_status : "打印进度");
+             model.ctrl_status[0] != '\0' ? ctrl_text
+                                          : bmb_lang_str(BMB_S_PROG_HINT));
     set_text(ui, gsp_bmb_ctrl_light_btn_lbl_set_text,
-             model.light_on == 0 ? "灯 关" : "灯 开");
+             bmb_lang_str(model.light_on == 0 ? BMB_S_LIGHT_OFF
+                                              : BMB_S_LIGHT_ON));
     /* Contextual bottom bar: direct controls while a print is live. */
     const bool printing = model.print_state == BMB_PRINT_RUNNING ||
                           model.print_state == BMB_PRINT_PAUSE;
     remember(ui, gsp_bmb_idle_bar_set_visible(ui, !printing));
     remember(ui, gsp_bmb_print_bar_set_visible(ui, printing));
     set_text(ui, gsp_bmb_qk_pause_btn_lbl_set_text,
-             model.print_state == BMB_PRINT_PAUSE ? "继续" : "暂停");
+             bmb_lang_str(model.print_state == BMB_PRINT_PAUSE ? BMB_S_RESUME
+                                                               : BMB_S_PAUSE));
     set_text(ui, gsp_bmb_qk_light_btn_lbl_set_text,
-             model.light_on == 0 ? "灯 关" : "灯 开");
+             bmb_lang_str(model.light_on == 0 ? BMB_S_LIGHT_OFF
+                                              : BMB_S_LIGHT_ON));
 
     /* AMS page values; -- keeps the last snapshot when the printer omits
      * the ams object. */
     if (model.ams_humidity >= 0) {
-        snprintf(buf, sizeof(buf), "湿度 %d", (int)model.ams_humidity);
+        snprintf(buf, sizeof(buf), bmb_lang_str(BMB_S_HUMIDITY_FMT),
+                 (int)model.ams_humidity);
     } else {
-        snprintf(buf, sizeof(buf), "湿度 --");
+        snprintf(buf, sizeof(buf), "%s", bmb_lang_str(BMB_S_HUMIDITY_NONE));
     }
     set_text(ui, gsp_bmb_ams_humidity_lbl_set_text, buf);
     if (model.ams_temp != INT16_MIN) {
-        snprintf(buf, sizeof(buf), "温度 %d°", (int)model.ams_temp);
+        snprintf(buf, sizeof(buf), bmb_lang_str(BMB_S_AMS_TEMP_FMT),
+                 (int)model.ams_temp);
     } else {
-        snprintf(buf, sizeof(buf), "温度 --");
+        snprintf(buf, sizeof(buf), "%s", bmb_lang_str(BMB_S_AMS_TEMP_NONE));
     }
     set_text(ui, gsp_bmb_ams_temp_lbl_set_text, buf);
     for (int slot = 0; slot < BMB_AMS_TRAYS; ++slot) {
@@ -369,7 +494,7 @@ static void refresh(esp_gsp_handle_t ui)
         const char *color = model.tray_color[slot];
         const char *type = model.tray_type[slot];
         if (tray_empty(remain, color) || (remain <= 0 && type[0] == '\0')) {
-            snprintf(buf, sizeof(buf), "空");
+            snprintf(buf, sizeof(buf), "%s", bmb_lang_str(BMB_S_TRAY_EMPTY));
         } else {
             snprintf(buf, sizeof(buf), "%d%%", remain);
         }
@@ -406,13 +531,15 @@ static void refresh(esp_gsp_handle_t ui)
 
         remember(ui, gsp_bmb_offline_bar_set_visible(ui,
                                                  model.link != BMB_LINK_ONLINE));
+    set_text(ui, gsp_bmb_offline_lbl_set_text, bmb_lang_str(BMB_S_OFFLINE_BANNER));
 }
 
 /* ---------------------------------------------------------------- keypad ---- */
 
 static const char *pad_title(edit_t edit)
 {
-    return edit == EDIT_IP ? "输入打印机 IP" : "输入访问码";
+    return bmb_lang_str(edit == EDIT_IP ? BMB_S_PAD_TITLE_IP
+                                        : BMB_S_PAD_TITLE_CODE);
 }
 
 static void pad_refresh(esp_gsp_handle_t ui)
@@ -447,9 +574,9 @@ static void pad_close(esp_gsp_handle_t ui)
 static void pad_apply_fields(esp_gsp_handle_t ui)
 {
     char buf[72];
-    snprintf(buf, sizeof(buf), "IP  %s", s_cfg.ip);
+    snprintf(buf, sizeof(buf), bmb_lang_str(BMB_S_SET_ROW_IP), s_cfg.ip);
     set_text(ui, gsp_bmb_set_ip_lbl_set_text, buf);
-    snprintf(buf, sizeof(buf), "访问码  %s", s_cfg.code);
+    snprintf(buf, sizeof(buf), bmb_lang_str(BMB_S_SET_ROW_CODE), s_cfg.code);
     set_text(ui, gsp_bmb_set_code_lbl_set_text, buf);
 }
 
@@ -480,11 +607,12 @@ static bool valid_ipv4(const char *text)
 static void pad_ok(esp_gsp_handle_t ui)
 {
     if (s_edit == EDIT_IP && !valid_ipv4(s_ui->pad_buf)) {
-        set_text(ui, gsp_bmb_pad_error_set_text, "IP 无效");
+        set_text(ui, gsp_bmb_pad_error_set_text, bmb_lang_str(BMB_S_PAD_ERR_IP));
         return;
     }
     if (s_edit == EDIT_CODE && s_ui->pad_len == 0) {
-        set_text(ui, gsp_bmb_pad_error_set_text, "访问码不能为空");
+        set_text(ui, gsp_bmb_pad_error_set_text,
+                 bmb_lang_str(BMB_S_PAD_ERR_CODE));
         return;
     }
     if (s_edit == EDIT_IP) {
@@ -509,6 +637,8 @@ static void tick(esp_gsp_handle_t ui, void *ctx)
     }
     if (!ui_state->initialized) {
         const unsigned errors = s_error_count;
+        s_stage = "initial labels";
+        apply_static_labels(ui);
         s_stage = "initial page";
         show_page(ui, PAGE_STATUS);
         s_stage = "initial fields";
@@ -549,7 +679,8 @@ static void tick(esp_gsp_handle_t ui, void *ctx)
     if (s_stop_armed &&
         (!stop_valid || ui_state->tick_count - s_stop_arm_tick > STOP_ARM_TICKS)) {
         s_stop_armed = false;
-        set_text(ui, gsp_bmb_ctrl_stop_btn_lbl_set_text, "停止打印");
+        set_text(ui, gsp_bmb_ctrl_stop_btn_lbl_set_text,
+                 bmb_lang_str(BMB_S_STOP_LABEL));
     }
     /* Errors keep priority until acknowledged. Track the displayed generation
      * so an error received between a frame and a tap cannot be dismissed unseen. */
@@ -583,16 +714,21 @@ static void tick(esp_gsp_handle_t ui, void *ctx)
         if (next_alert == 2) {
             char sub[48];
             if (error_code) {
-                snprintf(sub, sizeof(sub), "错误码 0x%08" PRIX32, error_code);
+                snprintf(sub, sizeof(sub),
+                         bmb_lang_str(BMB_S_FINISH_ERR_CODE), error_code);
             } else {
-                snprintf(sub, sizeof(sub), "请检查打印机");
+                snprintf(sub, sizeof(sub), "%s",
+                         bmb_lang_str(BMB_S_FINISH_ERR_NONE));
             }
-            set_text(ui, gsp_bmb_finish_title_set_text, "打印出错");
+            set_text(ui, gsp_bmb_finish_title_set_text,
+                     bmb_lang_str(BMB_S_FINISH_ERR_TITLE));
             set_text(ui, gsp_bmb_finish_sub_set_text, sub);
             bmb_trace("show-error");
         } else {
-            set_text(ui, gsp_bmb_finish_title_set_text, "打印完成");
-            set_text(ui, gsp_bmb_finish_sub_set_text, "可以取件了");
+            set_text(ui, gsp_bmb_finish_title_set_text,
+                     bmb_lang_str(BMB_S_FINISH_OK_TITLE));
+            set_text(ui, gsp_bmb_finish_sub_set_text,
+                     bmb_lang_str(BMB_S_FINISH_OK_SUB));
             bmb_trace("show-finish");
         }
         bmb_buzz_once();
@@ -705,11 +841,13 @@ static void on_event(esp_gsp_handle_t ui, const esp_gsp_event_t *event, void *ct
         bmb_state_unlock();
         if (!confirmed) {
             set_text(ui, gsp_bmb_ctrl_stop_btn_lbl_set_text,
-                     s_stop_armed ? "再按一次确认停止" : "停止打印");
+                     s_stop_armed ? bmb_lang_str(BMB_S_STOP_CONFIRM)
+                                  : bmb_lang_str(BMB_S_STOP_LABEL));
             return;
         }
         s_stop_armed = false;
-        set_text(ui, gsp_bmb_ctrl_stop_btn_lbl_set_text, "停止打印");
+        set_text(ui, gsp_bmb_ctrl_stop_btn_lbl_set_text,
+                 bmb_lang_str(BMB_S_STOP_LABEL));
         /* Command admission rechecks and consumes the same confirmation under
          * the model lock, including changes after the UI check above. */
         send_ctrl(BMB_CMD_STOP);
@@ -734,9 +872,11 @@ static void on_event(esp_gsp_handle_t ui, const esp_gsp_event_t *event, void *ct
         }
         return;
     }
+
     if (gsp_bmb_event_is_set_open(event)) {
         pad_apply_fields(ui);
-        set_text(ui, gsp_bmb_set_status_lbl_set_text, "未保存");
+        set_text(ui, gsp_bmb_set_status_lbl_set_text,
+                 bmb_lang_str(BMB_S_SET_STATUS_NONE));
         show_page(ui, PAGE_SET);
         return;
     }
@@ -752,12 +892,27 @@ static void on_event(esp_gsp_handle_t ui, const esp_gsp_event_t *event, void *ct
         pad_open(ui, EDIT_CODE);
         return;
     }
+    if (gsp_bmb_event_is_set_lang(event)) {
+        bmb_lang_set(bmb_lang_get() == BMB_LANG_EN ? BMB_LANG_ZH : BMB_LANG_EN);
+        bmb_config_lang_save((uint8_t)bmb_lang_get());
+        apply_static_labels(ui);
+        /* The pairing rows keep their last text until re-rendered. */
+        pad_apply_fields(ui);
+        set_text(ui, gsp_bmb_set_status_lbl_set_text,
+                 bmb_lang_str(BMB_S_SET_STATUS_NONE));
+        show_page(ui, PAGE_SET);
+        s_stage = "refresh";
+        refresh(ui);
+        return;
+    }
     if (gsp_bmb_event_is_set_save(event)) {
         if (bmb_pairing_save(&s_cfg)) {
             set_text(ui, gsp_bmb_set_status_lbl_set_text,
-                     restart_link() ? "已保存，正在连接…" : "连接失败");
+                     restart_link() ? bmb_lang_str(BMB_S_SET_STATUS_SAVED)
+                                    : bmb_lang_str(BMB_S_CS_CONN_FAILED));
         } else {
-            set_text(ui, gsp_bmb_set_status_lbl_set_text, "保存失败");
+            set_text(ui, gsp_bmb_set_status_lbl_set_text,
+                     bmb_lang_str(BMB_S_SET_STATUS_FAILED));
         }
         show_page(ui, PAGE_SET);
         return;
@@ -881,6 +1036,10 @@ esp_gsp_err_t bmb_ui_init(esp_gsp_handle_t ui, bmb_ui_t *state, bmb_state_t *mod
         s_one_shot[i].pending = false;
     }
     bmb_pairing_load(&s_cfg);
+    uint8_t saved_lang = 0;
+    if (bmb_config_lang_load(&saved_lang)) {
+        bmb_lang_set((bmb_lang_t)saved_lang);
+    }
 
     /* Apply the first frame in the timer's render-task context. Initialization
      * returns only callback/timer setup errors, never an aggregated setter error.

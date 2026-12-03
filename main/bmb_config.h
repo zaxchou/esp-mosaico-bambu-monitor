@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 /* Printer pairing data plus the Wi-Fi credentials Vibe Mode provisioned. */
 
@@ -11,6 +12,11 @@ typedef struct {
     char code[16];  /* LAN access code (bblp password) */
     bool valid;     /* both fields are non-empty */
 } bmb_pairing_t;
+
+/* UI language, namespace "bambu" key "lang" (0 = zh, 1 = en). Load returns
+ * false when nothing was saved yet (caller keeps its default). */
+bool bmb_config_lang_load(uint8_t *lang);
+bool bmb_config_lang_save(uint8_t lang);
 
 /* Build-time pairing defaults are intentionally empty in the published
  * project: enter the printer's LAN IP and access code on the Settings page

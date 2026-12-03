@@ -23,7 +23,8 @@ add_subdirectory("${ESP_GSP_COMPONENT_DIR}/tools/sim_bridge" sim_bridge)
 gsp_add_backend(bambu_backend
     SOURCES ../main/bmb_ui.c ../main/bmb_state.c ../main/bmb_report.c
         ../main/bmb_json.c ../main/bmb_command.c ../main/bmb_rx.c
-        ../main/bmb_config.c ../main/bmb_buzz.c ../pc/bmb_host_link.c
+        ../main/bmb_config.c ../main/bmb_buzz.c ../main/bmb_lang.c
+        ../pc/bmb_host_link.c
         bmb_observe.c platform_pc.c
     INCLUDE_DIRECTORIES ../main ../pc
     SCENES ../ui/main.json)

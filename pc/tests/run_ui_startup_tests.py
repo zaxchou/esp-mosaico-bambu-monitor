@@ -76,7 +76,8 @@ def main() -> int:
     print(f"Evidence: {output}", flush=True)
 
     sources = [project / "main" / name for name in
-               ["bmb_ui.c", "bmb_state.c", "bmb_command.c", "bmb_json.c", "bmb_report.c"]]
+               ["bmb_ui.c", "bmb_state.c", "bmb_command.c", "bmb_json.c",
+                "bmb_report.c", "bmb_lang.c"]]
     sources.append(project / "pc/tests/test_bmb_ui_startup.c")
     inputs = [*sources, Path(__file__).resolve(),
               *(project / "main").glob("bmb_*.h"), *(project / "pc").glob("*.h"),

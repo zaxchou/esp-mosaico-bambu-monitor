@@ -646,6 +646,53 @@ def reviewed_regressions(s: Session):
     s.quiet("FAILED alert dismissal remains stable")
 
 
+def language_switch(s: Session):
+    s.check("zh default state line", lambda value:
+            value["text"].get("state_lbl") == "状态  空闲")
+    s.send({"gcode_state": "RUNNING", "subtask_name": "i18n.3mf",
+            "mc_percent": 12, "layer_num": 3, "total_layers": 100,
+            "mc_remaining_time": 90, "nozzle_temper": 210, "bed_temper": 55},
+           advance=1000)
+    s.check("zh live strings before switch", lambda value:
+            value["text"].get("state_lbl") == "状态  打印中" and
+            value["text"].get("task2_lbl") == "任务  i18n.3mf" and
+            "剩余" in value["text"].get("layer_lbl", ""))
+    s.tap("set_btn", "set_open")
+    s.check("zh settings page", lambda value:
+            value["text"].get("set_status_lbl") == "未保存")
+    s.screenshot("zh-settings")
+    s.tap("set_lang_btn", "set_lang")
+    s.check("en state after switch", lambda value:
+            value["text"].get("state_lbl") == "State  Printing" and
+            value["text"].get("task2_lbl") == "Task  i18n.3mf" and
+            "Left " in value["text"].get("layer_lbl", "") and
+            value["text"].get("prog_hint") == "Progress")
+    s.check("en settings labels", lambda value:
+            value["text"].get("set_status_lbl") == "Not saved")
+    s.screenshot("en-settings")
+    s.tap("set_back_btn", "set_back")
+    s.check("en live status page", lambda value:
+            value["page"] == 0 and
+            value["text"].get("link_lbl", "").startswith("Online") and
+            value["text"].get("qk_pause_btn_lbl") == "Pause" and
+            value["text"].get("qk_light_btn_lbl") == "Light on" and
+            value["text"].get("nozzle_lbl") == "Nozzle 210°/0°" and
+            value["text"].get("chamber_lbl") == "Chamber --")
+    s.screenshot("en-status")
+    s.tap("qk_ctrl_btn", "ctrl_open")
+    s.check("en control page status line", lambda value:
+            value["page"] == 4 and value["text"].get("ctrl_status_lbl") == "Ready")
+    s.screenshot("en-controls")
+    s.tap("ctrl_back_btn", "ctrl_back")
+    s.tap("set_btn", "set_open")
+    s.tap("set_lang_btn", "set_lang")
+    s.check("switch back to zh restores everything", lambda value:
+            value["text"].get("state_lbl") == "状态  打印中" and
+            value["text"].get("set_status_lbl") == "未保存")
+    s.screenshot("zh-settings-again")
+    s.tap("set_back_btn", "set_back")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, default=Path(__file__).resolve().parents[2])
@@ -689,7 +736,8 @@ def main() -> int:
              ("pending-alert-snapshots", {"gcode_state": "IDLE", "print_error": 0}, pending_alert_snapshots),
              ("keypad-feedback", {"gcode_state": "IDLE", "print_error": 0}, keypad_feedback),
              ("command-lifecycle", {"gcode_state": "IDLE", "print_error": 0}, command_lifecycle),
-             ("reviewed-regressions", {"gcode_state": "IDLE", "print_error": 0}, reviewed_regressions)]
+             ("reviewed-regressions", {"gcode_state": "IDLE", "print_error": 0}, reviewed_regressions),
+             ("language-switch", {"gcode_state": "IDLE", "print_error": 0}, language_switch)]
     if args.selected_cases:
         unknown = set(args.selected_cases) - {name for name, _, _ in cases}
         if unknown:

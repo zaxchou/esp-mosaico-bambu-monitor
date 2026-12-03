@@ -1,7 +1,7 @@
 idf_component_register(
     SRCS "main.c" "bmb_ui.c" "bmb_state.c" "bmb_report.c" "bmb_json.c"
-        "bmb_command.c" "bmb_rx.c" "bmb_transport_policy.c" "bmb_config.c"
-        "bmb_buzz.c" "bmb_mqtt.c" "board_display.c"
+        "bmb_command.c" "bmb_rx.c" "bmb_transport_policy.c" "bmb_lang.c"
+        "bmb_config.c" "bmb_buzz.c" "bmb_mqtt.c" "board_display.c"
     INCLUDE_DIRS "."
     REQUIRES esp_iris esp-mosaico-bsp esp_mosaico_app_recovery
         esp_mosaico_gsp_bundle esp_mosaico_gsp_iris freertos nvs_flash mqtt esp_netif esp_wifi

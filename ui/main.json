@@ -45,7 +45,7 @@
       "text_align": "left",
       "name": "link_lbl",
       "font": "fonts/DengBmb.ttf",
-      "font_charset": "在线连接中离  !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~",
+      "font_charset": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~中在接离线连",
       "bind": "link_lbl_t",
       "bind_target": "text",
       "parent_name": "status_page"
@@ -69,9 +69,9 @@
     },
     {
       "type": "button",
-      "x": 408,
+      "x": 394,
       "y": 8,
-      "w": 64,
+      "w": 78,
       "h": 40,
       "radius": 12,
       "bg_color": "#1C2632",
@@ -83,22 +83,25 @@
     },
     {
       "type": "label",
-      "x": 408,
+      "x": 394,
       "y": 8,
-      "w": 64,
+      "w": 78,
       "h": 40,
       "text": "设置",
       "font_size": 18,
       "fg_color": "#F2F6F3",
       "text_align": "center",
       "name": "set_btn_lbl",
+      "font_charset": "Seginst置设",
+      "bind": "set_btn_lbl_t",
+      "bind_target": "text",
       "parent_name": "status_page"
     },
     {
       "type": "button",
-      "x": 332,
+      "x": 304,
       "y": 8,
-      "w": 68,
+      "w": 84,
       "h": 40,
       "radius": 12,
       "bg_color": "#1C2632",
@@ -110,15 +113,18 @@
     },
     {
       "type": "label",
-      "x": 332,
+      "x": 304,
       "y": 8,
-      "w": 68,
+      "w": 84,
       "h": 40,
       "text": "重连",
       "font_size": 18,
       "fg_color": "#F2F6F3",
       "text_align": "center",
       "name": "link_rst_btn_lbl",
+      "font_charset": "Rcenot连重",
+      "bind": "link_rst_btn_lbl_t",
+      "bind_target": "text",
       "parent_name": "status_page"
     },
     {
@@ -159,7 +165,7 @@
       "text_align": "left",
       "name": "state_lbl",
       "font": "fonts/DengBmb.ttf",
-      "font_charset": "状态 空闲准备中切片打印已暂停完成出错未知",
+      "font_charset": " EFIPSUacdeghiklnoprstuw中停准出切印备完已态成打暂未片状知空错闲",
       "bind": "state_lbl_t",
       "bind_target": "text",
       "parent_name": "prog_card"
@@ -209,7 +215,7 @@
       "text_align": "left",
       "name": "prog_hint",
       "font": "fonts/DengBmb.ttf",
-      "font_charset": "就绪发送中打印机已确认被拒绝，请检查开发者模式无响应失败已切换速度灯开关请检查格式未知原因连接断已取消  !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~打印进度:",
+      "font_charset": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~…中关切印原发取响因失就已应度开式打拒换接断无未机查格检模消灯知确绝绪者被认请败进连送速，",
       "bind": "prog_hint_t",
       "bind_target": "text",
       "parent_name": "prog_card"
@@ -256,7 +262,7 @@
       "text_align": "left",
       "name": "layer_lbl",
       "font": "fonts/DengBmb.ttf",
-      "font_charset": "层剩余预计完成0123456789/-hm: ",
+      "font_charset": " -/0123456789:AELTaefhmrty余剩完层成计预",
       "bind": "layer_lbl_t",
       "bind_target": "text",
       "parent_name": "task_card"
@@ -286,7 +292,7 @@
       "text_align": "left",
       "name": "nozzle_lbl",
       "font": "fonts/DengBmb.ttf",
-      "font_charset": "喷嘴热床腔体0123456789°/- ",
+      "font_charset": " -/0123456789Neloz°体喷嘴床热腔",
       "bind": "nozzle_lbl_t",
       "bind_target": "text",
       "parent_name": "temp_card"
@@ -303,7 +309,7 @@
       "text_align": "left",
       "name": "bed_lbl",
       "font": "fonts/DengBmb.ttf",
-      "font_charset": "喷嘴热床腔体0123456789°/- ",
+      "font_charset": " -/0123456789Bde°体喷嘴床热腔",
       "bind": "bed_lbl_t",
       "bind_target": "text",
       "parent_name": "temp_card"
@@ -320,7 +326,7 @@
       "text_align": "left",
       "name": "chamber_lbl",
       "font": "fonts/DengBmb.ttf",
-      "font_charset": "喷嘴热床腔体0123456789°/- ",
+      "font_charset": " -/0123456789Cabehmr°体喷嘴床热腔",
       "bind": "chamber_lbl_t",
       "bind_target": "text",
       "parent_name": "temp_card"
@@ -353,6 +359,9 @@
       "text_align": "left",
       "name": "offline_lbl",
       "font": "fonts/DengBmb.ttf",
+      "font_charset": " Pcefgilnort·…中印打机离线连重",
+      "bind": "offline_lbl_t",
+      "bind_target": "text",
       "parent_name": "offline_bar"
     },
     {
@@ -391,6 +400,9 @@
       "fg_color": "#F2F6F3",
       "text_align": "center",
       "name": "ctrl_open_btn_lbl",
+      "font_charset": " Pcilnort制印打控",
+      "bind": "ctrl_open_btn_lbl_t",
+      "bind_target": "text",
       "parent_name": "idle_bar"
     },
     {
@@ -418,6 +430,9 @@
       "fg_color": "#F2F6F3",
       "text_align": "center",
       "name": "ams_open_btn_lbl",
+      "font_charset": "AMS仓料",
+      "bind": "ams_open_btn_lbl_t",
+      "bind_target": "text",
       "parent_name": "idle_bar"
     },
     {
@@ -457,10 +472,10 @@
       "fg_color": "#F2F6F3",
       "text_align": "center",
       "name": "qk_pause_btn_lbl",
-      "font_charset": "暂停继续",
-      "parent_name": "print_bar",
+      "font_charset": "PRaemsu停暂继续",
       "bind": "qk_pause_btn_lbl_t",
-      "bind_target": "text"
+      "bind_target": "text",
+      "parent_name": "print_bar"
     },
     {
       "type": "button",
@@ -487,10 +502,10 @@
       "fg_color": "#F2F6F3",
       "text_align": "center",
       "name": "qk_light_btn_lbl",
-      "font_charset": "灯 开关",
-      "parent_name": "print_bar",
+      "font_charset": " Lfghinot关开灯",
       "bind": "qk_light_btn_lbl_t",
-      "bind_target": "text"
+      "bind_target": "text",
+      "parent_name": "print_bar"
     },
     {
       "type": "button",
@@ -517,6 +532,9 @@
       "fg_color": "#F2F6F3",
       "text_align": "center",
       "name": "qk_ams_btn_lbl",
+      "font_charset": "AMS仓料",
+      "bind": "qk_ams_btn_lbl_t",
+      "bind_target": "text",
       "parent_name": "print_bar"
     },
     {
@@ -544,6 +562,9 @@
       "fg_color": "#F2F6F3",
       "text_align": "center",
       "name": "qk_ctrl_btn_lbl",
+      "font_charset": "Clnort制控",
+      "bind": "qk_ctrl_btn_lbl_t",
+      "bind_target": "text",
       "parent_name": "print_bar"
     },
     {
@@ -584,7 +605,7 @@
       "text_align": "center",
       "name": "finish_title",
       "font": "fonts/DengBmb.ttf",
-      "font_charset": "打印完成出错",
+      "font_charset": " Pacdefilmnoprt出印完成打错",
       "bind": "finish_title_t",
       "bind_target": "text",
       "parent_name": "finish_card"
@@ -618,7 +639,7 @@
       "text_align": "left",
       "name": "finish_sub",
       "font": "fonts/DengBmb.ttf",
-      "font_charset": "可以取件了请检查打印机错误码0123456789ABCDEFx ",
+      "font_charset": " 0123456789ABCDEFRacdehikmnoprtvxy了以件印取可打机查检码误请错",
       "bind": "finish_sub_t",
       "bind_target": "text",
       "parent_name": "finish_card"
@@ -646,6 +667,9 @@
       "fg_color": "#101010",
       "text_align": "center",
       "name": "finish_ok_lbl",
+      "font_charset": "KO好的",
+      "bind": "finish_ok_lbl_t",
+      "bind_target": "text",
       "parent_name": "finish_card"
     },
     {
@@ -673,7 +697,9 @@
       "text_align": "center",
       "name": "ctrl_title",
       "font": "fonts/DengBmb.ttf",
-      "font_charset": "打印控制",
+      "font_charset": " Pcilnort制印打控",
+      "bind": "ctrl_title_t",
+      "bind_target": "text",
       "parent_name": "ctrl_page"
     },
     {
@@ -688,6 +714,9 @@
       "text_align": "left",
       "name": "ctrl_hint",
       "font": "fonts/DengBmb.ttf",
+      "font_charset": " ()AELNabcdeilmnoprtv制印发启在域局开式打控机模网者需（）",
+      "bind": "ctrl_hint_t",
+      "bind_target": "text",
       "parent_name": "ctrl_page"
     },
     {
@@ -702,7 +731,7 @@
       "text_align": "left",
       "name": "ctrl_status_lbl",
       "font": "fonts/DengBmb.ttf",
-      "font_charset": "就绪发送中打印机已确认被拒绝，请检查开发者模式无响应失败已切换速度灯开关请检查格式未知原因连接断已取消  !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~",
+      "font_charset": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~…中关切印原发取响因失就已应度开式打拒换接断无未机查格检模消灯知确绝绪者被认请败连送速，",
       "bind": "ctrl_status_lbl_t",
       "bind_target": "text",
       "parent_name": "ctrl_page"
@@ -732,6 +761,9 @@
       "fg_color": "#F2F6F3",
       "text_align": "center",
       "name": "ctrl_pause_btn_lbl",
+      "font_charset": "Paesu停暂",
+      "bind": "ctrl_pause_btn_lbl_t",
+      "bind_target": "text",
       "parent_name": "ctrl_page"
     },
     {
@@ -759,6 +791,9 @@
       "fg_color": "#F2F6F3",
       "text_align": "center",
       "name": "ctrl_resume_btn_lbl",
+      "font_charset": "Remsu继续",
+      "bind": "ctrl_resume_btn_lbl_t",
+      "bind_target": "text",
       "parent_name": "ctrl_page"
     },
     {
@@ -786,10 +821,10 @@
       "fg_color": "#F2F6F3",
       "text_align": "center",
       "name": "ctrl_stop_btn_lbl",
-      "font_charset": "停止打印再按一次确认",
-      "parent_name": "ctrl_page",
+      "font_charset": " PSaeginoprst一停再印打按次止确认",
       "bind": "ctrl_stop_btn_lbl_t",
-      "bind_target": "text"
+      "bind_target": "text",
+      "parent_name": "ctrl_page"
     },
     {
       "type": "button",
@@ -816,6 +851,9 @@
       "fg_color": "#F2F6F3",
       "text_align": "center",
       "name": "ctrl_spd_btn_1_lbl",
+      "font_charset": "Seilnt静音",
+      "bind": "ctrl_spd_btn_1_lbl_t",
+      "bind_target": "text",
       "parent_name": "ctrl_page"
     },
     {
@@ -843,6 +881,9 @@
       "fg_color": "#F2F6F3",
       "text_align": "center",
       "name": "ctrl_spd_btn_2_lbl",
+      "font_charset": "Sadnrt准标",
+      "bind": "ctrl_spd_btn_2_lbl_t",
+      "bind_target": "text",
       "parent_name": "ctrl_page"
     },
     {
@@ -870,6 +911,9 @@
       "fg_color": "#F2F6F3",
       "text_align": "center",
       "name": "ctrl_spd_btn_3_lbl",
+      "font_charset": "Soprt动运",
+      "bind": "ctrl_spd_btn_3_lbl_t",
+      "bind_target": "text",
       "parent_name": "ctrl_page"
     },
     {
@@ -897,10 +941,10 @@
       "fg_color": "#F2F6F3",
       "text_align": "center",
       "name": "ctrl_light_btn_lbl",
-      "font_charset": "灯 开关",
-      "parent_name": "ctrl_page",
+      "font_charset": " Lfghinot关开灯",
       "bind": "ctrl_light_btn_lbl_t",
-      "bind_target": "text"
+      "bind_target": "text",
+      "parent_name": "ctrl_page"
     },
     {
       "type": "button",
@@ -927,6 +971,9 @@
       "fg_color": "#F2F6F3",
       "text_align": "center",
       "name": "ctrl_back_btn_lbl",
+      "font_charset": "Back回返",
+      "bind": "ctrl_back_btn_lbl_t",
+      "bind_target": "text",
       "parent_name": "ctrl_page"
     },
     {
@@ -954,7 +1001,9 @@
       "text_align": "center",
       "name": "ams_title",
       "font": "fonts/DengBmb.ttf",
-      "font_charset": "料仓",
+      "font_charset": "AMS仓料",
+      "bind": "ams_title_t",
+      "bind_target": "text",
       "parent_name": "ams_page"
     },
     {
@@ -982,7 +1031,7 @@
       "text_align": "left",
       "name": "ams_humidity_lbl",
       "font": "fonts/DengBmb.ttf",
-      "font_charset": "湿度0123456789- ",
+      "font_charset": " -0123456789Hdimtuy度湿",
       "bind": "ams_humidity_lbl_t",
       "bind_target": "text",
       "parent_name": "ams_env_card"
@@ -999,7 +1048,7 @@
       "text_align": "left",
       "name": "ams_temp_lbl",
       "font": "fonts/DengBmb.ttf",
-      "font_charset": "温度0123456789°- ",
+      "font_charset": " -0123456789Temp°度温",
       "bind": "ams_temp_lbl_t",
       "bind_target": "text",
       "parent_name": "ams_env_card"
@@ -1030,6 +1079,8 @@
       "name": "ams_slot_lbl_0",
       "font": "fonts/DengBmb.ttf",
       "font_charset_file": "charset_cjk.txt",
+      "bind": "ams_slot_lbl_0_t",
+      "bind_target": "text",
       "parent_name": "ams_tray_card_0"
     },
     {
@@ -1105,6 +1156,8 @@
       "name": "ams_slot_lbl_1",
       "font": "fonts/DengBmb.ttf",
       "font_charset_file": "charset_cjk.txt",
+      "bind": "ams_slot_lbl_1_t",
+      "bind_target": "text",
       "parent_name": "ams_tray_card_1"
     },
     {
@@ -1180,6 +1233,8 @@
       "name": "ams_slot_lbl_2",
       "font": "fonts/DengBmb.ttf",
       "font_charset_file": "charset_cjk.txt",
+      "bind": "ams_slot_lbl_2_t",
+      "bind_target": "text",
       "parent_name": "ams_tray_card_2"
     },
     {
@@ -1255,6 +1310,8 @@
       "name": "ams_slot_lbl_3",
       "font": "fonts/DengBmb.ttf",
       "font_charset_file": "charset_cjk.txt",
+      "bind": "ams_slot_lbl_3_t",
+      "bind_target": "text",
       "parent_name": "ams_tray_card_3"
     },
     {
@@ -1330,6 +1387,8 @@
       "name": "ams_slot_lbl_4",
       "font": "fonts/DengBmb.ttf",
       "font_charset_file": "charset_cjk.txt",
+      "bind": "ams_slot_lbl_4_t",
+      "bind_target": "text",
       "parent_name": "ams_tray_card_4"
     },
     {
@@ -1405,6 +1464,8 @@
       "name": "ams_slot_lbl_5",
       "font": "fonts/DengBmb.ttf",
       "font_charset_file": "charset_cjk.txt",
+      "bind": "ams_slot_lbl_5_t",
+      "bind_target": "text",
       "parent_name": "ams_tray_card_5"
     },
     {
@@ -1480,6 +1541,8 @@
       "name": "ams_slot_lbl_6",
       "font": "fonts/DengBmb.ttf",
       "font_charset_file": "charset_cjk.txt",
+      "bind": "ams_slot_lbl_6_t",
+      "bind_target": "text",
       "parent_name": "ams_tray_card_6"
     },
     {
@@ -1555,6 +1618,8 @@
       "name": "ams_slot_lbl_7",
       "font": "fonts/DengBmb.ttf",
       "font_charset_file": "charset_cjk.txt",
+      "bind": "ams_slot_lbl_7_t",
+      "bind_target": "text",
       "parent_name": "ams_tray_card_7"
     },
     {
@@ -1629,6 +1694,9 @@
       "fg_color": "#F2F6F3",
       "text_align": "center",
       "name": "ams_back_btn_lbl",
+      "font_charset": "Back回返",
+      "bind": "ams_back_btn_lbl_t",
+      "bind_target": "text",
       "parent_name": "ams_page"
     },
     {
@@ -1656,7 +1724,9 @@
       "text_align": "center",
       "name": "set_title",
       "font": "fonts/DengBmb.ttf",
-      "font_charset": "打印机配对",
+      "font_charset": " Paeginprt印对打机配",
+      "bind": "set_title_t",
+      "bind_target": "text",
       "parent_name": "set_page"
     },
     {
@@ -1671,7 +1741,7 @@
       "text_align": "left",
       "name": "set_ip_lbl",
       "font": "fonts/DengBmb.ttf",
-      "font_charset": "IP访问码0123456789. abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      "font_charset": " .0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz码访问",
       "bind": "set_ip_lbl_t",
       "bind_target": "text",
       "parent_name": "set_page"
@@ -1701,6 +1771,9 @@
       "fg_color": "#F2F6F3",
       "text_align": "center",
       "name": "set_ip_btn_lbl",
+      "font_charset": " EIPdit修改",
+      "bind": "set_ip_btn_lbl_t",
+      "bind_target": "text",
       "parent_name": "set_page"
     },
     {
@@ -1715,7 +1788,7 @@
       "text_align": "left",
       "name": "set_code_lbl",
       "font": "fonts/DengBmb.ttf",
-      "font_charset": "IP访问码0123456789. abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      "font_charset": " .0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz码访问",
       "bind": "set_code_lbl_t",
       "bind_target": "text",
       "parent_name": "set_page"
@@ -1745,6 +1818,9 @@
       "fg_color": "#F2F6F3",
       "text_align": "center",
       "name": "set_code_btn_lbl",
+      "font_charset": " Ecdeiot修改码访问",
+      "bind": "set_code_btn_lbl_t",
+      "bind_target": "text",
       "parent_name": "set_page"
     },
     {
@@ -1772,6 +1848,39 @@
       "fg_color": "#F2F6F3",
       "text_align": "center",
       "name": "set_save_btn_lbl",
+      "font_charset": " &Sacenotv保存并接连",
+      "bind": "set_save_btn_lbl_t",
+      "bind_target": "text",
+      "parent_name": "set_page"
+    },
+    {
+      "type": "button",
+      "x": 248,
+      "y": 282,
+      "w": 204,
+      "h": 46,
+      "radius": 12,
+      "bg_color": "#1C2632",
+      "callback": "set_lang",
+      "name": "set_lang_btn",
+      "border_color": "#232E38",
+      "border_width": 1,
+      "parent_name": "set_page"
+    },
+    {
+      "type": "label",
+      "x": 248,
+      "y": 282,
+      "w": 204,
+      "h": 46,
+      "text": "语言：中文",
+      "font_size": 20,
+      "fg_color": "#F2F6F3",
+      "text_align": "center",
+      "name": "set_lang_btn_lbl",
+      "font_charset": " :ELaeghilnsu中文言语：",
+      "bind": "set_lang_btn_lbl_t",
+      "bind_target": "text",
       "parent_name": "set_page"
     },
     {
@@ -1786,7 +1895,7 @@
       "text_align": "left",
       "name": "set_status_lbl",
       "font": "fonts/DengBmb.ttf",
-      "font_charset": "未已保存，正在连接…失败IP 无效访问码不能为空",
+      "font_charset": " ,INPSacdefgilnostv…不为保在失存已接效无未正码空能访败连问，",
       "bind": "set_status_lbl_t",
       "bind_target": "text",
       "parent_name": "set_page"
@@ -1816,6 +1925,9 @@
       "fg_color": "#F2F6F3",
       "text_align": "center",
       "name": "set_back_btn_lbl",
+      "font_charset": "Back回返",
+      "bind": "set_back_btn_lbl_t",
+      "bind_target": "text",
       "parent_name": "set_page"
     },
     {
@@ -1843,7 +1955,7 @@
       "text_align": "center",
       "name": "pad_title",
       "font": "fonts/DengBmb.ttf",
-      "font_charset": "输入打印机访问码 IP",
+      "font_charset": " EIPacdeinoprst入印打机码访输问",
       "bind": "pad_title_t",
       "bind_target": "text",
       "parent_name": "pad_page"
@@ -1890,7 +2002,7 @@
       "text_align": "left",
       "name": "pad_error",
       "font": "fonts/DengBmb.ttf",
-      "font_charset": "IP 无效访问码不能为空",
+      "font_charset": " CIPabcdeilmnoptvy不为效无码空能访问",
       "bind": "pad_error_t",
       "bind_target": "text",
       "parent_name": "pad_page"
@@ -2217,6 +2329,9 @@
       "fg_color": "#F2F6F3",
       "text_align": "center",
       "name": "pad_k_del_lbl",
+      "font_charset": "Del删除",
+      "bind": "pad_k_del_lbl_t",
+      "bind_target": "text",
       "parent_name": "pad_page"
     },
     {
@@ -2946,6 +3061,9 @@
       "fg_color": "#F2F6F3",
       "text_align": "center",
       "name": "pad_k_clr_lbl",
+      "font_charset": "Caelr清空",
+      "bind": "pad_k_clr_lbl_t",
+      "bind_target": "text",
       "parent_name": "pad_page"
     },
     {
@@ -2973,6 +3091,9 @@
       "fg_color": "#F2F6F3",
       "text_align": "center",
       "name": "pad_k_ok_lbl",
+      "font_charset": "KO定确",
+      "bind": "pad_k_ok_lbl_t",
+      "bind_target": "text",
       "parent_name": "pad_page"
     },
     {
@@ -3000,6 +3121,9 @@
       "fg_color": "#F2F6F3",
       "text_align": "center",
       "name": "pad_k_cancel_lbl",
+      "font_charset": "Caceln取消",
+      "bind": "pad_k_cancel_lbl_t",
+      "bind_target": "text",
       "parent_name": "pad_page"
     }
   ]

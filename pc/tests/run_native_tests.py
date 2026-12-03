@@ -23,6 +23,7 @@ def main() -> int:
         "report": ["bmb_state.c", "bmb_command.c", "bmb_json.c", "bmb_report.c"],
         "command": ["bmb_state.c", "bmb_command.c"],
         "rx": ["bmb_rx.c"],
+        "lang": ["bmb_lang.c"],
         "transport_policy": ["bmb_state.c", "bmb_command.c", "bmb_transport_policy.c",
                              "bmb_rx.c", "bmb_report.c", "bmb_json.c"],
     }

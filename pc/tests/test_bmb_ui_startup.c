@@ -217,6 +217,19 @@ bool bmb_pairing_save(const bmb_pairing_t *cfg)
     saved_pairing = *cfg;
     return true;
 }
+static unsigned lang_saves;
+uint8_t last_saved_lang;
+bool bmb_config_lang_load(uint8_t *lang)
+{
+    *lang = 0; /* zh default in the host harness */
+    return false;
+}
+bool bmb_config_lang_save(uint8_t lang)
+{
+    ++lang_saves;
+    last_saved_lang = lang;
+    return true;
+}
 bool bmb_link_restart(bmb_state_t *state)
 {
     CHECK(state == &model);

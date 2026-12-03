@@ -12,6 +12,7 @@
 #define BMB_CFG_NAMESPACE "bambu"
 #define BMB_CFG_IP_KEY "ip"
 #define BMB_CFG_CODE_KEY "code"
+#define BMB_CFG_LANG_KEY "lang"
 
 /* Build-time pairing defaults for this home build. The settings page can
  * still change them at runtime; NVS wins once the user saves. */
@@ -65,6 +66,28 @@ bool bmb_pairing_save(const bmb_pairing_t *cfg)
     return ok;
 }
 
+bool bmb_config_lang_load(uint8_t *lang)
+{
+    if (!lang) return false;
+    nvs_handle_t handle;
+    uint8_t value = 0;
+    if (nvs_open(BMB_CFG_NAMESPACE, NVS_READONLY, &handle) != ESP_OK) return false;
+    bool ok = nvs_get_u8(handle, BMB_CFG_LANG_KEY, &value) == ESP_OK;
+    nvs_close(handle);
+    if (ok) *lang = value <= 1U ? value : 0U;
+    return ok;
+}
+
+bool bmb_config_lang_save(uint8_t lang)
+{
+    nvs_handle_t handle;
+    if (nvs_open(BMB_CFG_NAMESPACE, NVS_READWRITE, &handle) != ESP_OK) return false;
+    bool ok = nvs_set_u8(handle, BMB_CFG_LANG_KEY, lang > 1U ? 0U : lang) == ESP_OK;
+    if (ok) ok = nvs_commit(handle) == ESP_OK;
+    nvs_close(handle);
+    return ok;
+}
+
 bool bmb_wifi_creds(char *ssid, size_t ssid_cap, char *password, size_t pass_cap)
 {
     nvs_handle_t handle;
@@ -98,6 +121,18 @@ bool bmb_pairing_load(bmb_pairing_t *cfg)
 bool bmb_pairing_save(const bmb_pairing_t *cfg)
 {
     (void)cfg;
+    return true;
+}
+
+bool bmb_config_lang_load(uint8_t *lang)
+{
+    (void)lang;
+    return false;
+}
+
+bool bmb_config_lang_save(uint8_t lang)
+{
+    (void)lang;
     return true;
 }
 
