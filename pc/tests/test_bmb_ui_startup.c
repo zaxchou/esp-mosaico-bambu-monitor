@@ -221,8 +221,8 @@ static unsigned lang_saves;
 uint8_t last_saved_lang;
 bool bmb_config_lang_load(uint8_t *lang)
 {
-    *lang = 0; /* zh default in the host harness */
-    return false;
+    *lang = 0; /* zh saved in the harness: no first-boot picker */
+    return true;
 }
 bool bmb_config_lang_save(uint8_t lang)
 {

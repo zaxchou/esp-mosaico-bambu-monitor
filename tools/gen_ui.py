@@ -240,6 +240,17 @@ button("print_bar", "qk_ams_btn", "ams_open", 220, 0, 102, 48, "料仓",
 button("print_bar", "qk_ctrl_btn", "ctrl_open", 330, 0, 102, 48, "控制",
        size=18, bind_text=True, text_charset=cs("", "control"))
 
+# ------------------------------------------------------- first-boot lang ----
+# Shown once on a fresh device (no saved language): the title carries both
+# languages so a user who reads neither UI default can still choose.
+page("lang_page", hidden=True, bg="#0A0E12")
+label("lang_page", "lang_pick_title", 24, 150, 432, 40,
+      "请选择语言 · Select language", 24, CREAM, "center")
+button("lang_page", "lang_zh_btn", "lang_zh", 60, 226, 164, 64, "中文",
+       color=BTN_GREEN, border=GREEN, size=24)
+button("lang_page", "lang_en_btn", "lang_en", 256, 226, 164, 64, "English",
+       color="#402D08", border=ACCENT, size=24)
+
 # ---------------------------------------------------------------- finish ----
 page("finish_page", hidden=True, bg="#0A0E12")
 panel("finish_page", "finish_card", 84, 140, 312, 200, radius=12, border=ACCENT)
@@ -375,7 +386,7 @@ KEY_ROWS = [
     ["y", "z", "clr", "ok", "cancel"],
 ]
 KEY_LABELS = {"dot": ".", "del": "删除", "clr": "清空", "ok": "确定",
-              "cancel": "取消"}
+              "cancel": "取消"}  # noqa: keep zh scene defaults; runtime-bound
 KEY_STRINGS = {"del": "key_del", "clr": "key_clear", "ok": "key_ok",
                "cancel": "key_cancel"}
 KEY_COLORS = {"del": "#3A2A22", "clr": "#3A2A22", "ok": "#22402F",

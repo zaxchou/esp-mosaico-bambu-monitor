@@ -148,6 +148,7 @@ class Session:
 
     def start(self):
         backend_port, api_port = free_ports()
+        extra_env = getattr(self, "extra_env", None) or {}
         endpoint = f"tcp://127.0.0.1:{backend_port}"
         simulator = self.launch(self.args.sim, [
             "--headless", "--backend-listen", endpoint, "--backend-required",
@@ -182,7 +183,7 @@ class Session:
                    BMB_SIM_CLOCK_FILE=str(self.clock_file),
                    BMB_SIM_TRANSPORT_FILE=str(self.transport),
                    BMB_SIM_OBSERVE_FILE=str(self.observations),
-                   BMB_SIM_EPOCH="1800000000", TZ="UTC0")
+                   BMB_SIM_EPOCH="1800000000", TZ="UTC0", **extra_env)
         self.launch(self.args.backend, ["--endpoint", endpoint], "backend", env)
         self.observe(lambda value: value.get("link") == 2, "initial report rendered")
         return self
@@ -646,6 +647,29 @@ def reviewed_regressions(s: Session):
     s.quiet("FAILED alert dismissal remains stable")
 
 
+def language_first_boot(s: Session):
+    s.check("fresh device shows the bilingual picker", lambda value:
+            value["page"] == 6)
+    s.screenshot("lang-picker")
+    s.tap("lang_en_btn", "lang_en")
+    s.check("English chosen lands on an English status page", lambda value:
+            value["page"] == 0 and
+            value["text"].get("state_lbl") == "State  Idle" and
+            value["text"].get("task2_lbl") == "No task" and
+            value["text"].get("prog_hint") == "Progress")
+    s.screenshot("en-after-picker")
+    s.tap("set_btn", "set_open")
+    s.check("settings reflect English after picker", lambda value:
+            value["text"].get("set_status_lbl") == "Not saved")
+    s.tap("set_lang_btn", "set_lang")
+    s.check("toggle back to zh still works after picker", lambda value:
+            value["text"].get("set_status_lbl") == "未保存")
+    s.tap("set_back_btn", "set_back")
+
+
+language_first_boot.env = {"BMB_SIM_LANG": "fresh"}
+
+
 def language_switch(s: Session):
     s.check("zh default state line", lambda value:
             value["text"].get("state_lbl") == "状态  空闲")
@@ -737,7 +761,8 @@ def main() -> int:
              ("keypad-feedback", {"gcode_state": "IDLE", "print_error": 0}, keypad_feedback),
              ("command-lifecycle", {"gcode_state": "IDLE", "print_error": 0}, command_lifecycle),
              ("reviewed-regressions", {"gcode_state": "IDLE", "print_error": 0}, reviewed_regressions),
-             ("language-switch", {"gcode_state": "IDLE", "print_error": 0}, language_switch)]
+             ("language-switch", {"gcode_state": "IDLE", "print_error": 0}, language_switch),
+             ("language-first-boot", {"gcode_state": "IDLE", "print_error": 0}, language_first_boot)]
     if args.selected_cases:
         unknown = set(args.selected_cases) - {name for name, _, _ in cases}
         if unknown:
@@ -745,6 +770,7 @@ def main() -> int:
         cases = [case for case in cases if case[0] in args.selected_cases]
     for name, initial, exercise in cases:
         session = Session(args, name, initial)
+        session.extra_env = getattr(exercise, "env", None)
         error = None
         try:
             session.start()

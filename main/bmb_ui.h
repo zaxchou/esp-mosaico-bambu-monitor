@@ -16,6 +16,7 @@ typedef struct {
     uint32_t alert_generation;
     uint32_t alert_epoch;
     bool initialized;              /* first render-task tick applied initial UI */
+    bool lang_pick;                /* fresh device: show the language picker */
     bool active;                   /* callbacks are inert after teardown */
     /* host replay driver advances on the UI tick */
     unsigned tick_count;

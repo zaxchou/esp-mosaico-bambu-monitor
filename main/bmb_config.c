@@ -3,6 +3,7 @@
 #include "bmb_config.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #ifdef ESP_PLATFORM
@@ -126,8 +127,18 @@ bool bmb_pairing_save(const bmb_pairing_t *cfg)
 
 bool bmb_config_lang_load(uint8_t *lang)
 {
-    (void)lang;
-    return false;
+    /* Host replay: the sim default behaves like a device with zh saved so
+     * existing scenarios boot to the status page. BMB_SIM_LANG=fresh
+     * simulates a first-boot device and raises the language picker;
+     * "0"/"1" simulate a saved language. */
+    const char *sim = getenv("BMB_SIM_LANG");
+    if (!sim) {
+        *lang = 0;
+        return true;
+    }
+    if (strcmp(sim, "fresh") == 0) return false;
+    *lang = sim[0] == '1' ? 1U : 0U;
+    return true;
 }
 
 bool bmb_config_lang_save(uint8_t lang)

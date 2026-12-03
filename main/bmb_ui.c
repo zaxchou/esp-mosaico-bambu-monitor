@@ -71,6 +71,7 @@ static esp_gsp_err_t (*const PAGES[])(esp_gsp_handle_t, bool) = {
     gsp_bmb_finish_page_set_visible,
     gsp_bmb_ctrl_page_set_visible,
     gsp_bmb_ams_page_set_visible,
+    gsp_bmb_lang_page_set_visible,
 };
 #define PAGE_STATUS 0
 #define PAGE_SET 1
@@ -78,6 +79,7 @@ static esp_gsp_err_t (*const PAGES[])(esp_gsp_handle_t, bool) = {
 #define PAGE_FINISH 3
 #define PAGE_CTRL 4
 #define PAGE_AMS 5
+#define PAGE_LANG 6
 
 typedef enum { EDIT_NONE = 0, EDIT_IP = 1, EDIT_CODE = 2 } edit_t;
 
@@ -640,7 +642,7 @@ static void tick(esp_gsp_handle_t ui, void *ctx)
         s_stage = "initial labels";
         apply_static_labels(ui);
         s_stage = "initial page";
-        show_page(ui, PAGE_STATUS);
+        show_page(ui, ui_state->lang_pick ? PAGE_LANG : PAGE_STATUS);
         s_stage = "initial fields";
         pad_apply_fields(ui);
         s_stage = "initial refresh";
@@ -892,6 +894,18 @@ static void on_event(esp_gsp_handle_t ui, const esp_gsp_event_t *event, void *ct
         pad_open(ui, EDIT_CODE);
         return;
     }
+    if (gsp_bmb_event_is_lang_zh(event) || gsp_bmb_event_is_lang_en(event)) {
+        bmb_lang_t picked = gsp_bmb_event_is_lang_en(event) ? BMB_LANG_EN
+                                                            : BMB_LANG_ZH;
+        bmb_lang_set(picked);
+        bmb_config_lang_save((uint8_t)picked);
+        ui_state->lang_pick = false;
+        apply_static_labels(ui);
+        show_page(ui, PAGE_STATUS);
+        s_stage = "refresh";
+        refresh(ui);
+        return;
+    }
     if (gsp_bmb_event_is_set_lang(event)) {
         bmb_lang_set(bmb_lang_get() == BMB_LANG_EN ? BMB_LANG_ZH : BMB_LANG_EN);
         bmb_config_lang_save((uint8_t)bmb_lang_get());
@@ -1039,6 +1053,12 @@ esp_gsp_err_t bmb_ui_init(esp_gsp_handle_t ui, bmb_ui_t *state, bmb_state_t *mod
     uint8_t saved_lang = 0;
     if (bmb_config_lang_load(&saved_lang)) {
         bmb_lang_set((bmb_lang_t)saved_lang);
+        state->lang_pick = false;
+    } else {
+        /* Fresh device: no saved language yet — show the bilingual picker
+         * (title carries both languages) before any Chinese-only screen. */
+        bmb_lang_set(BMB_LANG_ZH);
+        state->lang_pick = true;
     }
 
     /* Apply the first frame in the timer's render-task context. Initialization
