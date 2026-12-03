@@ -1,6 +1,6 @@
 {
   "schema": "esp-iris-system-update/0.2",
-  "manifest_sha256": "bb50fe9bf1b55f5040f5823dee8719d0d5464febae40b5dd931b332fe08d9d81",
+  "manifest_sha256": "6dd8d9f99aa51f3270ca7882f80372f17c430433c93286497d6cc0da3e1d8ca2",
   "key_id": null,
   "chip_id": 32,
   "flash_size": 16777216,
@@ -20,8 +20,8 @@
       "kind": "application",
       "flags": 0,
       "target_offset": 2162688,
-      "size": 2004480,
-      "sha256": "8855b99388c6ea7729707a8efb37710c75a10b3eef9996028fb6b491d7d372d0",
+      "size": 2004224,
+      "sha256": "1b641210e561c576ca8925673fe2ffacb025f8aea85c2be24b4ce23baa288151",
       "file": "ota_0.bin"
     },
     {
@@ -29,8 +29,8 @@
       "kind": "data",
       "flags": 0,
       "target_offset": 15204352,
-      "size": 1346384,
-      "sha256": "18d9b177b2e6de979ecf842ff92510b9e1747c22356bfe70ee07e4483a9a340f",
+      "size": 1356688,
+      "sha256": "03b975f680130359efa1f76998c7c4a59e5ad0caebae0bc1a63cb95eff54fa4e",
       "file": "ui_apps.bin"
     }
   ],

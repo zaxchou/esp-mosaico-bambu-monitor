@@ -72,4 +72,4 @@ PASS NULL arguments, empty frames/fragments, and disabled storage
 All bmb_rx tests passed.
 bmb_lang: 353 checks, 0 failures
 bmb_transport_policy: 10 lifecycle/interleaving cases passed
-Native regressions: pass; evidence=C:\Users\zeroz\esp\work\bambu-v02-release\evidence\native-tests-i18n
+Native regressions: pass; evidence=C:\Users\zeroz\esp\work\bambu-v02-release\evidence\native-tests-langpick

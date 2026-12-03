@@ -56,12 +56,12 @@
 
 ## 4. 固件附件
 
-**0.2 格式包已构建并通过官方校验**（schema `esp-iris-system-update/0.2`、契约 `esp-mosaico/v2`、Recovery ABI 2、最低 Vibe Mode `0.2.0`；2026-12-03 含双语刷新）：
+**0.2 格式包已构建并通过官方校验**（schema `esp-iris-system-update/0.2`、契约 `esp-mosaico/v2`、Recovery ABI 2、最低 Vibe Mode `0.2.0`；2026-12-03 含双语 + 首次开机语言选择页）：
 
 - 文件：`firmware/bambu_monitor-v0.2-system-update.irisfw`
-- 大小：1,957,734 字节
-- SHA-256：`dca53d4c12dd54c738f8ad6b4a3fcc9f0736aaa6905950690a6d75b46567243f`
-- 组件：分区表 4,096 B @ 0x8000；应用 2,004,480 B @ 0x210000（`main_app`）；`ui_apps.bin` 1,346,384 B @ 0xE80000（余量 226,480 B）；不含 bootloader / Vibe Mode 固件 / NVS 镜像
+- 大小：1,961,000 字节
+- SHA-256：`327535c74cda103cfabe6e4dde707cbaea810cb8cd874fb7a8cb2b036db494eb`
+- 组件：分区表 4,096 B @ 0x8000；应用 2,004,224 B @ 0x210000（`main_app`）；`ui_apps.bin` 1,356,688 B @ 0xE80000（余量 216,176 B）；不含 bootloader / Vibe Mode 固件 / NVS 镜像
 - 校验：Ideas `validate_firmware()` **PASS**；官方 `esp_iris.py bundle --json inspect` **PASS**（对交付文件复验 PASS）；v2 契约/ABI/双 CDC/QIO sdkconfig 检查 PASS
 - 原生回归 5/5 组（含 lang 353 项检查）；独立副本内源码与交付物经零访问码扫描
 - 完整证据与复现脚本见 [release-v02](release-v02/README.md)
