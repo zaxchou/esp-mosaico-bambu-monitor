@@ -1,0 +1,40 @@
+{
+  "schema": "esp-iris-system-update/0.2",
+  "manifest_sha256": "bb50fe9bf1b55f5040f5823dee8719d0d5464febae40b5dd931b332fe08d9d81",
+  "key_id": null,
+  "chip_id": 32,
+  "flash_size": 16777216,
+  "target_layout_sha256": "dc681b77a53068fd4d89e2a4d41081b46ac7550632dcbec95f4d83ab59344cc7",
+  "components": [
+    {
+      "id": 1,
+      "kind": "partition_table",
+      "flags": 0,
+      "target_offset": 32768,
+      "size": 4096,
+      "sha256": "dc681b77a53068fd4d89e2a4d41081b46ac7550632dcbec95f4d83ab59344cc7",
+      "file": "partition-table.bin"
+    },
+    {
+      "id": 2,
+      "kind": "application",
+      "flags": 0,
+      "target_offset": 2162688,
+      "size": 2004480,
+      "sha256": "8855b99388c6ea7729707a8efb37710c75a10b3eef9996028fb6b491d7d372d0",
+      "file": "ota_0.bin"
+    },
+    {
+      "id": 3,
+      "kind": "data",
+      "flags": 0,
+      "target_offset": 15204352,
+      "size": 1346384,
+      "sha256": "18d9b177b2e6de979ecf842ff92510b9e1747c22356bfe70ee07e4483a9a340f",
+      "file": "ui_apps.bin"
+    }
+  ],
+  "signature_verified": false,
+  "release": "1.0.0",
+  "minimum_recovery_version": "0.2.0"
+}

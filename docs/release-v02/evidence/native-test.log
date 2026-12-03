@@ -1,0 +1,75 @@
+PASS idle
+PASS running
+PASS finish
+PASS fallback
+PASS no-print-object
+PASS pause-error
+PASS escaped-name
+PASS ams-direct
+PASS ams-multi-unit
+PASS ams-bounds
+PASS print-ack-verdicts
+PASS sys-ack
+PASS ack-semantics
+PASS full-width-errors
+PASS signed-number-bounds
+PASS alert-transitions
+PASS ack-freshness
+PASS remaining-time
+PASS malformed-atomic-no-hang
+PASS every-truncation-atomic
+PASS structural-top-level-and-escaped-keys
+PASS unicode-exponents-and-field-bounds
+PASS depth-limit
+PASS payload-size-limit
+PASS ams-explicit-unit-ids-and-reordered-deltas
+PASS ams-field-presence-explicit-clear-and-removal
+PASS initial-state-snapshot-and-stable-alert-payloads
+PASS ack-matches-family-command-sequence-device-and-sent-part
+PASS two-part-ack-aggregation
+PASS link-reset-suppresses-in-flight-telemetry-and-ack
+PASS percent-and-total-layer-sentinel-fallbacks
+PASS explicit-task-clear-and-filename-fallback-precedence
+PASS failed-state-is-terminal-error
+PASS command-error-codes-do-not-refresh-telemetry
+PASS ams-first-valid-sensors-and-null-clear
+PASS full-material-names-and-invalid-delta-preservation
+PASS reply-print-error-quarantine
+PASS long-task-name-full-hash-identity
+PASS json-string-hash-direct
+PASS bmb_report: 39 groups, 1380 checks, 618 payloads, 352 rejection/atomicity cases
+PASS begin prerequisites and freshness
+PASS begin validation and busy rejection
+PASS pending state, sent bit, and fast ACK
+PASS unsent expiry and exact 8-second boundary
+PASS cancel tokens prevent replay
+PASS reconnect tokens prevent replay
+PASS ACK identity, verdict, duplicate, and unsent filters
+PASS success and failure verdicts
+PASS two light ACKs in either order
+PASS light mixed failure in either order
+PASS light first-only ACK timeout
+PASS publish failure cancels
+PASS tick/send cancel device, task, and link changes
+PASS stale telemetry prevents send
+PASS print-state change cancels STOP
+PASS uint32 monotonic, token, and sequence boundaries
+PASS UTF-8 rejection diagnostics and supported display text
+PASS STOP arm prerequisites and explicit disarm
+PASS STOP confirmation sequence validation and consumption
+PASS STOP context invalidation through valid, tick, and begin
+PASS STOP second tap cannot target a replacement job
+PASS STOP confirmation expiry, zero, and clock wrap
+PASS full task hash distinguishes long names for STOP and in-flight guards
+bmb_command: 23/23 groups passed; 1141 checks; 0 failures
+PASS all split positions and one-byte fragments
+PASS 64 KiB valid JSON and oversized rejection
+PASS reset, disconnect, replacement, and stale continuations
+PASS duplicate, out-of-order, mismatched, and overflowing fragments
+PASS topic bounds, counted inputs, and embedded payload NULs
+PASS exact capacities, terminator space, and SIZE_MAX bounds
+PASS NULL arguments, empty frames/fragments, and disabled storage
+All bmb_rx tests passed.
+bmb_lang: 353 checks, 0 failures
+bmb_transport_policy: 10 lifecycle/interleaving cases passed
+Native regressions: pass; evidence=C:\Users\zeroz\esp\work\bambu-v02-release\evidence\native-tests-i18n

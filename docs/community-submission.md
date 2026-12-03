@@ -35,6 +35,7 @@
 - **状态一览**：任务名、百分比大字与进度条、层数、喷嘴/热床目标与实时温度、剩余时间倒计时与"预计 HH:MM"完成时刻（SNTP 校时，分钟级 ETA 每次上报自动校准）。
 - **AMS 料仓**：双单元 8 槽的颜色色块、材质名（含 PLA-AERO/ASA-AERO 等长名称）、余量百分比；湿度与温度。
 - **提醒不漏**：完成/出错全屏弹窗 + 蜂鸣；出错码完整显示；重连/换任务后旧提醒自动作废，不会误确认新会话的提醒。
+- **中文 / English**：设置页一键切换界面语言并存 NVS；全部页面与提醒双语，字库随固件烘焙不缺字。拓竹局域网接口不暴露打印机自身语言设置（已实测 415 个报文字段），故为手动切换。
 - **打印中快捷控制**：暂停/继续、灯开/关、料仓、控制页；停止需 5 秒内二次确认，且确认绑定当前任务——任务切换后不会误停新任务。
 - **健壮连接**：局域网 MQTT 直连（TLS 加密）；断线后按 5 秒→300 秒指数退避自动重建；60 秒一条连接统计日志便于诊断。
 - **工程可靠性**：有界 JSON 解析（64 KiB/32 层，畸形报文不崩溃）、分片重组、命令 8 秒超时与逐条 ACK 匹配；75 组原生回归 + 29 组 UI 故障注入 + 106 项模拟器交互回归。
@@ -55,17 +56,17 @@
 
 ## 4. 固件附件
 
-**0.2 格式包已构建并通过官方校验**（schema `esp-iris-system-update/0.2`、契约 `esp-mosaico/v2`、Recovery ABI 2、最低 Vibe Mode `0.2.0`）：
+**0.2 格式包已构建并通过官方校验**（schema `esp-iris-system-update/0.2`、契约 `esp-mosaico/v2`、Recovery ABI 2、最低 Vibe Mode `0.2.0`；2026-12-03 含双语刷新）：
 
 - 文件：`firmware/bambu_monitor-v0.2-system-update.irisfw`
-- 大小：1,950,862 字节
-- SHA-256：`ee7b2030bdfcbc565dc1c5777668a70d51514ebdb6aed47b40e11f23cb94bc5d`
-- 组件：分区表 4,096 B @ 0x8000；应用 2,000,016 B @ 0x21000（`main_app`）；`ui_apps.bin` 1,333,200 B @ 0xE80000；不含 bootloader / Vibe Mode 固件 / NVS 镜像
-- 校验：Ideas `validate_firmware()` **PASS**；官方 `esp_iris.py bundle --json inspect` **PASS**（对交付文件复验 PASS）
-- 构建环境：utils `be151ae04701…`（0.2 工具）、BSP 0.2.0、IDF `7b9cc1ac79f8…`、GSPC 0.7.0；完整证据与复现脚本见 [release-v02](release-v02/README.md)
-- 原生回归 4/4 组通过；独立副本内源码经零访问码扫描
+- 大小：1,957,734 字节
+- SHA-256：`dca53d4c12dd54c738f8ad6b4a3fcc9f0736aaa6905950690a6d75b46567243f`
+- 组件：分区表 4,096 B @ 0x8000；应用 2,004,480 B @ 0x210000（`main_app`）；`ui_apps.bin` 1,346,384 B @ 0xE80000（余量 226,480 B）；不含 bootloader / Vibe Mode 固件 / NVS 镜像
+- 校验：Ideas `validate_firmware()` **PASS**；官方 `esp_iris.py bundle --json inspect` **PASS**（对交付文件复验 PASS）；v2 契约/ABI/双 CDC/QIO sdkconfig 检查 PASS
+- 原生回归 5/5 组（含 lang 353 项检查）；独立副本内源码与交付物经零访问码扫描
+- 完整证据与复现脚本见 [release-v02](release-v02/README.md)
 
-当前开发工作区的 v1 包（`b0a6b2f0…`）仅用于本机 0.1 设备日常使用，不能作为社区附件。
+当前开发工作区的 v1 包（`9dfb3848…`）仅用于本机 0.1 设备日常使用，不能作为社区附件。
 
 ## 5. 提交前检查
 
