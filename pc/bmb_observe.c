@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define OBSERVED_TEXTS 24
+#define OBSERVED_TEXTS 40
 #define OBSERVED_TEXT_CAPACITY 256
 
 /* Single owner: native bridge/UI task. These are actual setter arguments,

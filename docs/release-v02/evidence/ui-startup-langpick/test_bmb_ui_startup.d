@@ -1,0 +1,23 @@
+C:\Users\zeroz\esp\work\bambu-v02-release\evidence\ui-startup-langpick\test_bmb_ui_startup.o: \
+ C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\pc\tests\test_bmb_ui_startup.c \
+ C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\main/bmb_ui.h \
+ C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\managed_components\espressif__esp-gsp\include/esp_gsp.h \
+ C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\managed_components\espressif__esp-gsp\include/gsp/gsp_build_caps.h \
+ C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\managed_components\espressif__esp-gsp\include/gsp/gsp_config.h \
+ C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\managed_components\espressif__esp-gsp\include/gsp/gsp_component.h \
+ C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\managed_components\espressif__esp-gsp\include/gsp/gsp_types.h \
+ C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\managed_components\espressif__esp-gsp\include/gsp/gsp_version.h \
+ C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\main/bmb_state.h \
+ C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\main/bmb_command.h \
+ C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\main/bmb_buzz.h \
+ C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\main/bmb_config.h \
+ C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\main/bmb_ctrl.h \
+ C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\pc/bmb_host_link.h \
+ C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\main/bmb_link.h \
+ C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\pc/bmb_observe.h \
+ C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\main/bmb_report.h \
+ C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\build\esp-idf\main\gsp_gen_bundle/bundle_gsp.h \
+ C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\build\esp-idf\main\gsp_gen_bundle/scene0/bmb_binds.h \
+ C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\build\esp-idf\main\gsp_gen_bundle/scene0/bmb_actions.h \
+ C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\build\esp-idf\main\gsp_gen_bundle/scene0/bmb_objects.h \
+ C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\build\esp-idf\main\gsp_gen_bundle/scene0/bmb_templates.h

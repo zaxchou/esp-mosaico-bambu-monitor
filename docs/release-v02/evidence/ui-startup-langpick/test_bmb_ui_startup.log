@@ -1,0 +1,34 @@
+["C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\evidence\\ui-startup-langpick\\test_bmb_ui_startup.exe"]
+
+PASS callback registration failure is inert; retry succeeds
+PASS timer allocation failure unregisters input without leaks; retry succeeds
+PASS timer allocation + callback cleanup failure stay inert; retry succeeds
+PASS initial page setter failure retries on render ticks
+PASS initial IP setter failure retries on render ticks
+PASS initial access-code setter failure retries on render ticks
+PASS initial telemetry text failure retries on render ticks
+PASS initial progress setter failure retries on render ticks
+PASS initial AMS color setter failure retries on render ticks
+PASS normal render, periodic refresh, navigation, keypad and stop timer
+PASS STOP confirmation cannot cross tasks before the next render tick
+PASS offline STOP taps cannot arm a future online print
+PASS failed navigation visibility retries without another tap
+PASS failed callback unregister leaves deinitialized input inert
+PASS failed callback unregister and timer deletion leave deinitialized callbacks inert
+PASS STOP confirmation label retries after setter failure
+PASS alert task retries after setter failure
+PASS alert title retries after setter failure
+PASS alert error code retries after setter failure
+PASS keypad field retries latest input after setter failure
+PASS keypad validation error retries after setter failure
+PASS keypad title retries after setter failure
+PASS settings IP retries after setter failure
+PASS settings access code retries after setter failure
+PASS settings status retries after setter failure
+PASS session reset: old finish cannot dismiss fresh finish generation 1
+PASS session reset: old finish cannot dismiss fresh error generation 1
+PASS session reset: old error cannot dismiss fresh finish generation 1
+PASS session reset: old error cannot dismiss fresh error generation 1
+UI startup regressions: PASS (29 cases, 35586 checks)
+
+exit_code=0

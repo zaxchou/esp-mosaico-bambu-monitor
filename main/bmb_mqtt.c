@@ -12,6 +12,8 @@
 #include "bmb_report.h"
 #include "bmb_rx.h"
 #include "bmb_transport_policy.h"
+#define BMB_CLOUD_PARSE_IMPLEMENTATION
+#include "bmb_cloud_parse.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "freertos/task.h"
@@ -25,6 +27,7 @@
 #include "esp_wifi.h"
 #include "esp_wifi_default.h"
 #include "mqtt_client.h"
+#include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -380,23 +383,54 @@ static void mqtt_event(void *arg, esp_event_base_t base, int32_t id, void *data)
 static esp_err_t mqtt_start(void)
 {
     bmb_pairing_t pairing;
-    if (!bmb_pairing_load(&pairing) || !pairing.valid) return ESP_ERR_INVALID_STATE;
+    bmb_cloud_pairing_t cloud = {0};
+    uint8_t mode = BMB_MODE_LAN;
+    bool have_cloud = false;
+    bmb_config_mode_load(&mode);
+    if (mode == BMB_MODE_CLOUD) {
+        have_cloud = bmb_config_cloud_load(&cloud);
+        if (!have_cloud) return ESP_ERR_INVALID_STATE;
+    } else if (!bmb_pairing_load(&pairing) || !pairing.valid) {
+        return ESP_ERR_INVALID_STATE;
+    }
     s_link.rx_storage = heap_caps_malloc(RX_PAYLOAD_MAX + 1U,
                                         MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     if (!s_link.rx_storage) return ESP_ERR_NO_MEM;
     bmb_rx_init(&s_link.rx, s_link.rx_storage, RX_PAYLOAD_MAX + 1U);
-    char uri[48];
-    int len = snprintf(uri, sizeof(uri), "mqtts://%s:8883", pairing.ip);
-    if (len < 0 || (size_t)len >= sizeof(uri)) {
-        free(s_link.rx_storage); s_link.rx_storage = NULL;
-        return ESP_ERR_INVALID_SIZE;
+    char uri[64];
+    char username[48];
+    const char *mqtt_password;
+    if (mode == BMB_MODE_CLOUD) {
+        char host[48];
+        if (!bmb_cloud_mqtt_host((bmb_cloud_region_t)cloud.region, host,
+                                 sizeof(host)) ||
+            !bmb_cloud_mqtt_username(cloud.uid, username, sizeof(username))) {
+            free(s_link.rx_storage); s_link.rx_storage = NULL;
+            return ESP_ERR_INVALID_SIZE;
+        }
+        int len = snprintf(uri, sizeof(uri), "mqtts://%s:%" PRIu32, host,
+                           (uint32_t)BMB_CLOUD_MQTT_PORT);
+        if (len < 0 || (size_t)len >= sizeof(uri)) {
+            free(s_link.rx_storage); s_link.rx_storage = NULL;
+            return ESP_ERR_INVALID_SIZE;
+        }
+        mqtt_password = cloud.token;
+    } else {
+        int len = snprintf(uri, sizeof(uri), "mqtts://%s:8883", pairing.ip);
+        if (len < 0 || (size_t)len >= sizeof(uri)) {
+            free(s_link.rx_storage); s_link.rx_storage = NULL;
+            return ESP_ERR_INVALID_SIZE;
+        }
+        snprintf(username, sizeof(username), "bblp");
+        mqtt_password = pairing.code;
     }
     const esp_mqtt_client_config_t config = {
         .broker.address.uri = uri,
-        .credentials.username = "bblp",
-        .credentials.authentication.password = pairing.code,
+        .credentials.username = username,
+        .credentials.authentication.password = mqtt_password,
         /* LAN traffic is encrypted but peer verification is currently skipped
-         * for the printer's self-signed certificate. */
+         * for the printer's self-signed certificate. Cloud traffic goes to
+         * Bambu's public broker; the same global skip applies for now. */
         /* esp-mqtt aborts a connection whenever a PINGREQ goes unanswered for
          * `keepalive`. The printer already streams a report every ~1.3 s, so
          * MQTT pings add no liveness information the app cannot measure itself;

@@ -1,0 +1,34 @@
+{
+  "build_source": "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release",
+  "authoritative_source": "Z:\\BaiduNetdiskWorkspace\\myagent-work\\zcode\\esp-mosaico-zax\\projects\\bambu_monitor",
+  "utils_commit": "be151ae047014e79a9c7ae0092dd203844499003",
+  "bsp_commit": "a2c985ad698b3f04a21c63e006b43e7e948bc1d7",
+  "bsp_local_patch": "evidence/bsp-existing-key-fix.patch (same existing-key fix the WordQuest 0.2 release used)",
+  "idf_path": "C:/Users/zeroz/esp/esp-idf",
+  "idf_commit": "7b9cc1ac79f865983f59bb8ff3ff43eb74ff1dbe",
+  "idf_tools": "C:/es/.espressif",
+  "idf_python": "C:/es/.espressif/python_env/idf6.2_py3.12_env/Scripts/python.exe",
+  "iris_python": "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\.venv-iris\\Scripts\\python.exe",
+  "gsp": "1.5.1",
+  "gspc": "C:/Users/zeroz/esp/tools/gspc-0.7.0/gspc.exe",
+  "refresh": "2026-12-03 second refresh, same day: first-boot language picker. Copied main/pc/ui/tools from the authoritative workspace again (bmb_ui.c/h PAGE_LANG + picker, bmb_config.c BMB_SIM_LANG host hooks, gen_ui.py lang_page with lang_zh_btn/lang_en_btn, ui/main.json 219 objects, pc tests language-first-boot scenario + lang-load stub), rebuilt and revalidated",
+  "commands": [
+    "python release_build.py doctor",
+    "python release_build.py build",
+    "python release_package.py",
+    "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\.venv-iris\\Scripts\\python.exe release_verify.py"
+  ],
+  "reproduction_notes": [
+    "Copy the Z workspace projects/bambu_monitor source (main/, pc/, ui/, tools/ plus root build inputs) into projects/bambu_monitor of a separate workspace; never build inside the authoritative workspace",
+    "Reuse the pinned utils checkout be151ae047014e79a9c7ae0092dd203844499003 (0.2) and BSP a2c985ad698b3f04a21c63e006b43e7e948bc1d7 with evidence/bsp-existing-key-fix.patch applied",
+    "managed_components + dependencies.lock were seeded from an earlier bambu_monitor IDF build of the same dependency manifest; esp_iris resolves locally to 0.2.0 from the pinned utils checkout",
+    "Install Iris host requirements.lock into an isolated .venv-iris (copied from the WordQuest 0.2 release root on this PC)",
+    "ui/main.json (219 objects) and main/bmb_lang_strings.h (84 strings) were regenerated in the copy with tools/gen_ui.py + tools/gen_lang.py and are byte-identical to the authoritative outputs",
+    "Portable native regressions cover report/command/rx/lang/transport_policy (evidence/native-tests-langpick); the GSP host UI startup suite ran post-build against the generated scene assets (evidence/ui-startup-langpick, 29 cases / 35586 checks)",
+    "Scripts sanitize MSYSTEM/MINGW_PREFIX and set tool paths only in Python child environments",
+    "The Z workspace sources were only read; no device operation, upload, login, commit or push was performed"
+  ],
+  "bundle": "Z:\\BaiduNetdiskWorkspace\\myagent-work\\zcode\\esp-mosaico-zax\\firmware\\bambu_monitor-v0.2-system-update.irisfw",
+  "sha256": "327535c74cda103cfabe6e4dde707cbaea810cb8cd874fb7a8cb2b036db494eb",
+  "size": 1961000
+}

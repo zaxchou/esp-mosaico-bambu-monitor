@@ -86,7 +86,7 @@ CH_SET_FIELD = "IP访问码0123456789. abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNO
 CH_SET_STATUS = "未已保存，正在连接…失败IP 无效访问码不能为空"
 CH_PAD_ERROR = "IP 无效访问码不能为空"
 CH_PAD_TITLE = "输入打印机访问码 IP"
-CH_PAD_FIELD = "0123456789.abcdefghijklmnopqrstuvwxyz"
+CH_PAD_FIELD = "0123456789.@_-abcdefghijklmnopqrstuvwxyz"
 CH_STOP = "停止打印再按一次确认"
 
 objects: list[dict] = []
@@ -350,16 +350,49 @@ label("set_page", "set_code_lbl", 24, 188, 432, 30, "访问码  --", 18, CREAM,
       bind_text=True, charset=cs(CH_SET_FIELD, "set_row_code"))
 button("set_page", "set_code_btn", "set_code", 24, 224, 204, 46, "修改访问码",
        size=20, bind_text=True, text_charset=cs("", "edit_code"))
-button("set_page", "set_save_btn", "set_save", 24, 282, 204, 46, "保存并连接",
+button("set_page", "set_save_btn", "set_save", 24, 270, 204, 44, "保存并连接",
        color=BTN_GREEN, border=GREEN, size=20, bind_text=True,
        text_charset=cs("", "save_connect"))
-button("set_page", "set_lang_btn", "set_lang", 248, 282, 204, 46, "语言：中文",
+button("set_page", "set_lang_btn", "set_lang", 248, 270, 204, 44, "语言：中文",
        size=20, bind_text=True, text_charset=cs("", "lang_button"))
-label("set_page", "set_status_lbl", 24, 342, 432, 26, "未保存", 18, DIM,
+button("set_page", "set_cloud_btn", "set_cloud", 24, 322, 432, 44,
+       "拓竹账号登录", size=20, bind_text=True,
+       text_charset=cs("", "cloud_title"), text_color=ACCENT)
+label("set_page", "set_status_lbl", 24, 378, 432, 26, "未保存", 18, DIM,
       bind_text=True,
       charset=cs(CH_SET_STATUS, "set_status_none", "set_status_saved",
                  "set_status_failed"))
-button("set_page", "set_back_btn", "set_back", 24, 392, 432, 44, "返回",
+button("set_page", "set_back_btn", "set_back", 24, 412, 432, 44, "返回",
+       size=20, bind_text=True, text_charset=cs("", "back"))
+
+# ------------------------------------------------------------- cloud acct ----
+page("cloud_page", hidden=True)
+label("cloud_page", "cloud_title", 24, 24, 432, 40, "账号登录", 32, CREAM,
+      "center", bind_text=True, charset=cs("账号登录", "cloud_title"))
+label("cloud_page", "cloud_hint", 24, 80, 432, 26,
+      "用拓竹账号连接，无需访问码", 18, DIM, bind_text=True,
+      charset=cs("", "cloud_hint"))
+label("cloud_page", "cloud_account_lbl", 24, 132, 432, 28, "账号  未登录", 16,
+      CREAM, bind_text=True)
+button("cloud_page", "cloud_edit_btn", "cloud_edit", 24, 166, 204, 44,
+       "输入账号", size=18, bind_text=True,
+       text_charset=cs("", "cloud_edit_account"))
+label("cloud_page", "cloud_pwd_lbl", 24, 224, 432, 28, "密码  可留空", 16,
+      CREAM, bind_text=True)
+button("cloud_page", "cloud_pwd_btn", "cloud_pwd", 24, 258, 204, 44,
+       "输入密码", size=18, bind_text=True,
+       text_charset=cs("", "pad_title_password"))
+button("cloud_page", "cloud_login_btn", "cloud_login", 24, 314, 432, 44,
+       "登录 / 获取验证码", color=BTN_GREEN, border=GREEN, size=20,
+       bind_text=True, text_charset=cs("", "cloud_login"))
+label("cloud_page", "cloud_status_lbl", 24, 368, 432, 26, "未登录", 18, DIM,
+      bind_text=True,
+      charset=cs(CH_CTRL, "cloud_state_idle", "cloud_state_logging",
+                 "cloud_state_code", "cloud_state_ok", "cloud_state_failed",
+                 "cloud_state_badcode", "cloud_state_badpwd",
+                 "cloud_state_nonet", "cloud_state_noprinter",
+                 "cloud_dev_fmt"))
+button("cloud_page", "cloud_back_btn", "cloud_back", 24, 412, 432, 44, "返回",
        size=20, bind_text=True, text_charset=cs("", "back"))
 
 # ---------------------------------------------------------------- keypad ----
@@ -386,7 +419,7 @@ KEY_ROWS = [
     ["y", "z", "clr", "ok", "cancel"],
 ]
 KEY_LABELS = {"dot": ".", "del": "删除", "clr": "清空", "ok": "确定",
-              "cancel": "取消"}  # noqa: keep zh scene defaults; runtime-bound
+              "cancel": "取消"}
 KEY_STRINGS = {"del": "key_del", "clr": "key_clear", "ok": "key_ok",
                "cancel": "key_cancel"}
 KEY_COLORS = {"del": "#3A2A22", "clr": "#3A2A22", "ok": "#22402F",
@@ -399,10 +432,16 @@ for row_i, row in enumerate(KEY_ROWS):
         cb = "pad_" + key
         sid = KEY_STRINGS.get(key)
         text = KEY_LABELS.get(key, key)
-        button("pad_page", "pad_k_" + key, cb, x, y, kw, kh, text,
+        width = 30 if key == "dot" else kw
+        button("pad_page", "pad_k_" + key, cb, x, y, width, kh, text,
                color=KEY_COLORS.get(key, "#22303C"), border=BORDER, size=20,
                bind_text=sid is not None,
                text_charset=cs("", sid) if sid else None)
+# The email account pad needs an @ key: a narrow key sits beside the dot in
+# the same slot (dot keeps its own narrower key for IP entry).
+at_x = x0 + 4 * (kw + gx) + 34
+button("pad_page", "pad_k_at", "pad_at", at_x, y0 + kh + gy, 30, 40, "@",
+       color="#22303C", border=BORDER, size=20)
 
 scene = {
     "screen": "bmb",

@@ -1,0 +1,4 @@
+["C:/Users/zeroz/esp/tools/w64devkit/bin/gcc.exe", "-std=c11", "-Wall", "-Wextra", "-Werror", "-O1", "-g", "-ftrapv", "-finput-charset=UTF-8", "-fexec-charset=UTF-8", "-I", "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\projects\\bambu_monitor\\main", "-I", "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\projects\\bambu_monitor\\pc", "-I", "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\projects\\bambu_monitor\\build\\esp-idf\\main\\gsp_gen_bundle", "-I", "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\projects\\bambu_monitor\\managed_components\\espressif__esp-gsp\\include", "-MMD", "-MF", "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\evidence\\ui-startup-langpick\\bmb_state.d", "-c", "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\projects\\bambu_monitor\\main\\bmb_state.c", "-o", "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\evidence\\ui-startup-langpick\\bmb_state.o"]
+
+
+exit_code=0

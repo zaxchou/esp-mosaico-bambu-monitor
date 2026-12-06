@@ -26,6 +26,7 @@ static void bmb_trace(const char *msg)
 }
 
 #include "bundle_gsp.h"
+#include "bmb_cloud.h"
 #include "bmb_lang.h"
 #include "bmb_lang_strings.h"
 
@@ -72,6 +73,7 @@ static esp_gsp_err_t (*const PAGES[])(esp_gsp_handle_t, bool) = {
     gsp_bmb_ctrl_page_set_visible,
     gsp_bmb_ams_page_set_visible,
     gsp_bmb_lang_page_set_visible,
+    gsp_bmb_cloud_page_set_visible,
 };
 #define PAGE_STATUS 0
 #define PAGE_SET 1
@@ -80,15 +82,28 @@ static esp_gsp_err_t (*const PAGES[])(esp_gsp_handle_t, bool) = {
 #define PAGE_CTRL 4
 #define PAGE_AMS 5
 #define PAGE_LANG 6
+#define PAGE_CLOUD 7
 
-typedef enum { EDIT_NONE = 0, EDIT_IP = 1, EDIT_CODE = 2 } edit_t;
+typedef enum {
+    EDIT_NONE = 0,
+    EDIT_IP = 1,
+    EDIT_CODE = 2,
+    EDIT_ACCOUNT = 3,
+    EDIT_PASSWORD = 4,
+    EDIT_CODE6 = 5,
+} edit_t;
 
 static bmb_ui_t *s_ui;
 static bmb_state_t *s_model;
 static bmb_pairing_t s_cfg;
+static bmb_cloud_pairing_t s_cloud_cfg;
+static char s_cloud_account[64];
+static char s_cloud_password[128];
 static edit_t s_edit;
 static bool s_stop_armed;
 static int s_stop_arm_tick;
+static bool s_code_pad_shown;
+static bool s_pad_to_cloud;
 
 static esp_gsp_err_t s_last_error;
 static const char *s_stage = "init";
@@ -247,6 +262,49 @@ static const char *lang_ctrl_status(const bmb_state_t *model, char *buf,
 /* One pass over every static label so a language switch (or the deferred
  * first frame) renders the whole chrome in the active language. Failures are
  * remembered; the next switch or restart re-applies them. */
+static const char *cloud_status_text(char *buf, size_t cap);
+
+static void cloud_page_refresh(esp_gsp_handle_t ui)
+{
+    char buf[80];
+    if (s_cloud_account[0]) {
+        snprintf(buf, sizeof(buf), bmb_lang_str(BMB_S_CLOUD_ACCOUNT_LBL),
+                 s_cloud_account);
+        set_text(ui, gsp_bmb_cloud_account_lbl_set_text, buf);
+    } else {
+        set_text(ui, gsp_bmb_cloud_account_lbl_set_text,
+                 bmb_lang_str(BMB_S_CLOUD_ACCOUNT_NONE));
+    }
+    set_text(ui, gsp_bmb_cloud_pwd_lbl_set_text,
+             bmb_lang_str(s_cloud_password[0] ? BMB_S_CLOUD_PWD_SET
+                                              : BMB_S_CLOUD_PWD_OPTIONAL));
+    set_text(ui, gsp_bmb_cloud_status_lbl_set_text,
+             cloud_status_text(buf, sizeof(buf)));
+}
+
+static const char *cloud_status_text(char *buf, size_t cap)
+{
+    uint8_t state = s_model ? s_model->cloud_state
+                            : (uint8_t)BMB_CLOUD_IDLE;
+    if (state == BMB_CLOUD_IDLE && s_cloud_cfg.valid) {
+        snprintf(buf, cap, bmb_lang_str(BMB_S_CLOUD_DEV_FMT),
+                 s_cloud_cfg.dev_name);
+        return buf;
+    }
+    switch (state) {
+    case BMB_CLOUD_LOGGING: return bmb_lang_str(BMB_S_CLOUD_STATE_LOGGING);
+    case BMB_CLOUD_CODE_SENT: return bmb_lang_str(BMB_S_CLOUD_STATE_CODE);
+    case BMB_CLOUD_OK: return bmb_lang_str(BMB_S_CLOUD_STATE_OK);
+    case BMB_CLOUD_BADCODE: return bmb_lang_str(BMB_S_CLOUD_STATE_BADCODE);
+    case BMB_CLOUD_BADPWD: return bmb_lang_str(BMB_S_CLOUD_STATE_BADPWD);
+    case BMB_CLOUD_NONET: return bmb_lang_str(BMB_S_CLOUD_STATE_NONET);
+    case BMB_CLOUD_NOPRINTER: return bmb_lang_str(BMB_S_CLOUD_STATE_NOPRINTER);
+    case BMB_CLOUD_FAILED: return bmb_lang_str(BMB_S_CLOUD_STATE_FAILED);
+    case BMB_CLOUD_IDLE: break;
+    }
+    return bmb_lang_str(BMB_S_CLOUD_STATE_IDLE);
+}
+
 static void apply_static_labels(esp_gsp_handle_t ui)
 {
     char slot[16];
@@ -299,6 +357,17 @@ static void apply_static_labels(esp_gsp_handle_t ui)
     set_text(ui, gsp_bmb_pad_k_clr_lbl_set_text, bmb_lang_str(BMB_S_KEY_CLEAR));
     set_text(ui, gsp_bmb_pad_k_ok_lbl_set_text, bmb_lang_str(BMB_S_KEY_OK));
     set_text(ui, gsp_bmb_pad_k_cancel_lbl_set_text, bmb_lang_str(BMB_S_KEY_CANCEL));
+    set_text(ui, gsp_bmb_set_cloud_btn_lbl_set_text,
+             bmb_lang_str(BMB_S_CLOUD_TITLE));
+    set_text(ui, gsp_bmb_cloud_title_set_text, bmb_lang_str(BMB_S_CLOUD_TITLE));
+    set_text(ui, gsp_bmb_cloud_hint_set_text, bmb_lang_str(BMB_S_CLOUD_HINT));
+    set_text(ui, gsp_bmb_cloud_login_btn_lbl_set_text,
+             bmb_lang_str(BMB_S_CLOUD_LOGIN));
+    set_text(ui, gsp_bmb_cloud_edit_btn_lbl_set_text,
+             bmb_lang_str(BMB_S_CLOUD_EDIT_ACCOUNT));
+    set_text(ui, gsp_bmb_cloud_pwd_btn_lbl_set_text,
+             bmb_lang_str(BMB_S_PAD_TITLE_PASSWORD));
+    set_text(ui, gsp_bmb_cloud_back_btn_lbl_set_text, bmb_lang_str(BMB_S_BACK));
 }
 
 /* H2D empty slots report remain 0 with an all-white color instead of -1. */
@@ -342,6 +411,9 @@ static void set_text(esp_gsp_handle_t ui,
     if (set == gsp_bmb_##name##_set_text) bmb_observe_text(#name, text)
     OBSERVE_TEXT(link_lbl);
     OBSERVE_TEXT(state_lbl);
+    OBSERVE_TEXT(cloud_status_lbl);
+    OBSERVE_TEXT(cloud_account_lbl);
+    OBSERVE_TEXT(cloud_pwd_lbl);
     OBSERVE_TEXT(nozzle_lbl);
     OBSERVE_TEXT(bed_lbl);
     OBSERVE_TEXT(chamber_lbl);
@@ -363,6 +435,7 @@ static void set_text(esp_gsp_handle_t ui,
     OBSERVE_TEXT(ams_type_lbl_4);
     OBSERVE_TEXT(pad_error);
     OBSERVE_TEXT(pad_field);
+    OBSERVE_TEXT(pad_title);
     OBSERVE_TEXT(set_status_lbl);
     OBSERVE_TEXT(set_code_lbl);
 #undef OBSERVE_TEXT
@@ -540,8 +613,14 @@ static void refresh(esp_gsp_handle_t ui)
 
 static const char *pad_title(edit_t edit)
 {
-    return bmb_lang_str(edit == EDIT_IP ? BMB_S_PAD_TITLE_IP
-                                        : BMB_S_PAD_TITLE_CODE);
+    switch (edit) {
+    case EDIT_IP: return bmb_lang_str(BMB_S_PAD_TITLE_IP);
+    case EDIT_CODE: return bmb_lang_str(BMB_S_PAD_TITLE_CODE);
+    case EDIT_ACCOUNT: return bmb_lang_str(BMB_S_PAD_TITLE_ACCOUNT);
+    case EDIT_PASSWORD: return bmb_lang_str(BMB_S_PAD_TITLE_PASSWORD);
+    case EDIT_CODE6: return bmb_lang_str(BMB_S_PAD_TITLE_CODE6);
+    default: return "";
+    }
 }
 
 static void pad_refresh(esp_gsp_handle_t ui)
@@ -553,6 +632,8 @@ static void pad_refresh(esp_gsp_handle_t ui)
 static void pad_open(esp_gsp_handle_t ui, edit_t edit)
 {
     s_edit = edit;
+    s_pad_to_cloud =
+        edit == EDIT_ACCOUNT || edit == EDIT_PASSWORD || edit == EDIT_CODE6;
     memset(s_ui->pad_buf, 0, sizeof(s_ui->pad_buf));
     s_ui->pad_len = 0;
     if (edit == EDIT_IP && s_cfg.ip[0] != '\0') {
@@ -561,6 +642,14 @@ static void pad_open(esp_gsp_handle_t ui, edit_t edit)
     } else if (edit == EDIT_CODE && s_cfg.code[0] != '\0') {
         snprintf(s_ui->pad_buf, sizeof(s_ui->pad_buf), "%s", s_cfg.code);
         s_ui->pad_len = strlen(s_ui->pad_buf);
+    } else if (edit == EDIT_ACCOUNT && s_cloud_account[0] != '\0') {
+        /* pad_buf (16) is smaller than the stored account (64); GCC cannot
+         * prove the bound across fields — copy with an explicit clamp. */
+        size_t copy = strlen(s_cloud_account);
+        if (copy >= sizeof(s_ui->pad_buf)) copy = sizeof(s_ui->pad_buf) - 1U;
+        memcpy(s_ui->pad_buf, s_cloud_account, copy);
+        s_ui->pad_buf[copy] = '\0';
+        s_ui->pad_len = copy;
     }
     set_text(ui, gsp_bmb_pad_title_set_text, pad_title(edit));
     pad_refresh(ui);
@@ -570,7 +659,7 @@ static void pad_open(esp_gsp_handle_t ui, edit_t edit)
 static void pad_close(esp_gsp_handle_t ui)
 {
     s_edit = EDIT_NONE;
-    show_page(ui, PAGE_SET);
+    show_page(ui, s_pad_to_cloud ? PAGE_CLOUD : PAGE_SET);
 }
 
 static void pad_apply_fields(esp_gsp_handle_t ui)
@@ -617,10 +706,37 @@ static void pad_ok(esp_gsp_handle_t ui)
                  bmb_lang_str(BMB_S_PAD_ERR_CODE));
         return;
     }
+    if (s_edit == EDIT_ACCOUNT && s_ui->pad_len == 0) {
+        set_text(ui, gsp_bmb_pad_error_set_text,
+                 bmb_lang_str(BMB_S_PAD_ERR_CODE));
+        return;
+    }
+    if (s_edit == EDIT_CODE6 && s_ui->pad_len < 4) {
+        set_text(ui, gsp_bmb_pad_error_set_text,
+                 bmb_lang_str(BMB_S_CLOUD_ERR_CODE));
+        return;
+    }
     if (s_edit == EDIT_IP) {
         snprintf(s_cfg.ip, sizeof(s_cfg.ip), "%s", s_ui->pad_buf);
     } else if (s_edit == EDIT_CODE) {
         snprintf(s_cfg.code, sizeof(s_cfg.code), "%s", s_ui->pad_buf);
+    } else if (s_edit == EDIT_ACCOUNT) {
+        snprintf(s_cloud_account, sizeof(s_cloud_account), "%s", s_ui->pad_buf);
+        pad_close(ui);
+        cloud_page_refresh(ui);
+        return;
+    } else if (s_edit == EDIT_PASSWORD) {
+        snprintf(s_cloud_password, sizeof(s_cloud_password), "%s",
+                 s_ui->pad_buf);
+        pad_close(ui);
+        cloud_page_refresh(ui);
+        return;
+    } else if (s_edit == EDIT_CODE6) {
+        s_code_pad_shown = false;
+        bmb_cloud_code_submit(s_ui->pad_buf);
+        pad_close(ui);
+        cloud_page_refresh(ui);
+        return;
     }
     s_cfg.valid = s_cfg.ip[0] != '\0' && s_cfg.code[0] != '\0';
     pad_close(ui);
@@ -661,6 +777,7 @@ static void tick(esp_gsp_handle_t ui, void *ctx)
     ++ui_state->tick_count;
 #ifndef ESP_PLATFORM
     bmb_host_link_tick();
+    bmb_cloud_tick();
 #endif
     /* Recheck current telemetry under the lock: a concurrent fresh report must
      * win over an earlier stale snapshot. Only telemetry owns last_report_ms.
@@ -683,6 +800,17 @@ static void tick(esp_gsp_handle_t ui, void *ctx)
         s_stop_armed = false;
         set_text(ui, gsp_bmb_ctrl_stop_btn_lbl_set_text,
                  bmb_lang_str(BMB_S_STOP_LABEL));
+    }
+    if (s_page == PAGE_CLOUD) {
+        const uint8_t cloud_state = s_model->cloud_state;
+        if (cloud_state == (uint8_t)BMB_CLOUD_CODE_SENT && !s_code_pad_shown) {
+            s_code_pad_shown = true;
+            pad_open(ui, EDIT_CODE6);
+            return;
+        }
+        if (cloud_state != (uint8_t)BMB_CLOUD_CODE_SENT) s_code_pad_shown = false;
+        bmb_config_cloud_load(&s_cloud_cfg);
+        cloud_page_refresh(ui);
     }
     /* Errors keep priority until acknowledged. Track the displayed generation
      * so an error received between a frame and a tap cannot be dismissed unseen. */
@@ -875,6 +1003,28 @@ static void on_event(esp_gsp_handle_t ui, const esp_gsp_event_t *event, void *ct
         return;
     }
 
+    if (gsp_bmb_event_is_set_cloud(event)) {
+        bmb_config_cloud_load(&s_cloud_cfg);
+        show_page(ui, PAGE_CLOUD);
+        cloud_page_refresh(ui);
+        return;
+    }
+    if (gsp_bmb_event_is_cloud_edit(event)) {
+        pad_open(ui, EDIT_ACCOUNT);
+        return;
+    }
+    if (gsp_bmb_event_is_cloud_pwd(event)) {
+        pad_open(ui, EDIT_PASSWORD);
+        return;
+    }
+    if (gsp_bmb_event_is_cloud_login(event)) {
+        bmb_cloud_pair_start(s_cloud_account, s_cloud_password);
+        return;
+    }
+    if (gsp_bmb_event_is_cloud_back(event)) {
+        show_page(ui, PAGE_SET);
+        return;
+    }
     if (gsp_bmb_event_is_set_open(event)) {
         pad_apply_fields(ui);
         set_text(ui, gsp_bmb_set_status_lbl_set_text,
@@ -968,6 +1118,10 @@ static void on_event(esp_gsp_handle_t ui, const esp_gsp_event_t *event, void *ct
         if (pad_push('.')) pad_refresh(ui);
         return;
     }
+    if (gsp_bmb_event_is_pad_at(event)) {
+        if (pad_push('@')) pad_refresh(ui);
+        return;
+    }
     if (gsp_bmb_event_is_pad_del(event)) {
         if (s_ui->pad_len > 0) {
             s_ui->pad_buf[--s_ui->pad_len] = '\0';
@@ -1050,6 +1204,10 @@ esp_gsp_err_t bmb_ui_init(esp_gsp_handle_t ui, bmb_ui_t *state, bmb_state_t *mod
         s_one_shot[i].pending = false;
     }
     bmb_pairing_load(&s_cfg);
+    bmb_config_cloud_load(&s_cloud_cfg);
+    snprintf(s_cloud_account, sizeof(s_cloud_account), "%s",
+             s_cloud_cfg.account);
+    bmb_cloud_init(model);
     uint8_t saved_lang = 0;
     if (bmb_config_lang_load(&saved_lang)) {
         bmb_lang_set((bmb_lang_t)saved_lang);

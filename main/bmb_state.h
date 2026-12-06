@@ -18,6 +18,19 @@ typedef enum {
     BMB_LINK_ONLINE,       /* subscribed, reports flowing */
 } bmb_link_t;
 
+/* Cloud pairing progress (transient; the durable copy lives in NVS). */
+typedef enum {
+    BMB_CLOUD_IDLE = 0,
+    BMB_CLOUD_LOGGING,      /* login request in flight */
+    BMB_CLOUD_CODE_SENT,    /* verifyCode: code was emailed/SMSed */
+    BMB_CLOUD_OK,           /* paired; device selected */
+    BMB_CLOUD_FAILED,       /* generic failure */
+    BMB_CLOUD_BADCODE,      /* verification code rejected */
+    BMB_CLOUD_BADPWD,       /* password rejected (password path) */
+    BMB_CLOUD_NONET,        /* HTTPS could not reach the API */
+    BMB_CLOUD_NOPRINTER,    /* no online printer on the account */
+} bmb_cloud_state_t;
+
 typedef enum {
     BMB_PRINT_IDLE = 0,
     BMB_PRINT_PREPARE,
@@ -83,6 +96,7 @@ typedef struct bmb_state {
     int8_t spd_lvl;                 /* print speed level, -1 unknown */
     int8_t light_on;                /* chamber light, -1 unknown */
     int16_t wifi_dbm;               /* wifi_signal, INT16_MIN unknown */
+    uint8_t cloud_state;            /* bmb_cloud_state_t, pairing progress */
 } bmb_state_t;
 
 void bmb_state_init(bmb_state_t *state);

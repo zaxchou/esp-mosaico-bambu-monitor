@@ -24,6 +24,7 @@ def main() -> int:
         "command": ["bmb_state.c", "bmb_command.c"],
         "rx": ["bmb_rx.c"],
         "lang": ["bmb_lang.c"],
+        "cloud": ["bmb_json.c"],
         "transport_policy": ["bmb_state.c", "bmb_command.c", "bmb_transport_policy.c",
                              "bmb_rx.c", "bmb_report.c", "bmb_json.c"],
     }

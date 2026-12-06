@@ -1,0 +1,8 @@
+PASS all split positions and one-byte fragments
+PASS 64 KiB valid JSON and oversized rejection
+PASS reset, disconnect, replacement, and stale continuations
+PASS duplicate, out-of-order, mismatched, and overflowing fragments
+PASS topic bounds, counted inputs, and embedded payload NULs
+PASS exact capacities, terminator space, and SIZE_MAX bounds
+PASS NULL arguments, empty frames/fragments, and disabled storage
+All bmb_rx tests passed.

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "run_id": "20261203-210912-build-25548",
+  "action": "build",
+  "status": "ok",
+  "exit_code": 0,
+  "duration_seconds": 346.812,
+  "project": "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\projects\\bambu_monitor",
+  "idf_path": "C:\\Users\\zeroz\\esp\\esp-idf",
+  "target": "esp32s31",
+  "build_dir": "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\projects\\bambu_monitor\\build",
+  "warnings": 2,
+  "diagnostic": null,
+  "artifacts": [
+    {
+      "path": "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\projects\\bambu_monitor\\build\\bambu_monitor.bin",
+      "size_bytes": 2004480
+    },
+    {
+      "path": "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\projects\\bambu_monitor\\build\\bambu_monitor.elf",
+      "size_bytes": 19472372
+    },
+    {
+      "path": "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\projects\\bambu_monitor\\build\\ota_data_initial.bin",
+      "size_bytes": 8192
+    },
+    {
+      "path": "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\projects\\bambu_monitor\\build\\ui_apps.bin",
+      "size_bytes": 1346384
+    }
+  ],
+  "raw_log": "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\projects\\bambu_monitor\\.codex-runs\\idf-low-noise-build\\20261203-210912-build-25548\\raw.log",
+  "clean_log": "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\projects\\bambu_monitor\\.codex-runs\\idf-low-noise-build\\20261203-210912-build-25548\\clean.log",
+  "result_file": "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\projects\\bambu_monitor\\.codex-runs\\idf-low-noise-build\\20261203-210912-build-25548\\result.json"
+}

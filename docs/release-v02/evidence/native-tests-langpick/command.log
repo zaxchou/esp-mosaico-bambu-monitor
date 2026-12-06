@@ -1,0 +1,24 @@
+PASS begin prerequisites and freshness
+PASS begin validation and busy rejection
+PASS pending state, sent bit, and fast ACK
+PASS unsent expiry and exact 8-second boundary
+PASS cancel tokens prevent replay
+PASS reconnect tokens prevent replay
+PASS ACK identity, verdict, duplicate, and unsent filters
+PASS success and failure verdicts
+PASS two light ACKs in either order
+PASS light mixed failure in either order
+PASS light first-only ACK timeout
+PASS publish failure cancels
+PASS tick/send cancel device, task, and link changes
+PASS stale telemetry prevents send
+PASS print-state change cancels STOP
+PASS uint32 monotonic, token, and sequence boundaries
+PASS UTF-8 rejection diagnostics and supported display text
+PASS STOP arm prerequisites and explicit disarm
+PASS STOP confirmation sequence validation and consumption
+PASS STOP context invalidation through valid, tick, and begin
+PASS STOP second tap cannot target a replacement job
+PASS STOP confirmation expiry, zero, and clock wrap
+PASS full task hash distinguishes long names for STOP and in-flight guards
+bmb_command: 23/23 groups passed; 1141 checks; 0 failures

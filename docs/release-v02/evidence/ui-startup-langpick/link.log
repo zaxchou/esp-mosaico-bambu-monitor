@@ -1,0 +1,4 @@
+["C:/Users/zeroz/esp/tools/w64devkit/bin/gcc.exe", "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\evidence\\ui-startup-langpick\\bmb_ui.o", "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\evidence\\ui-startup-langpick\\bmb_state.o", "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\evidence\\ui-startup-langpick\\bmb_command.o", "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\evidence\\ui-startup-langpick\\bmb_json.o", "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\evidence\\ui-startup-langpick\\bmb_report.o", "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\evidence\\ui-startup-langpick\\bmb_lang.o", "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\evidence\\ui-startup-langpick\\test_bmb_ui_startup.o", "-o", "C:\\Users\\zeroz\\esp\\work\\bambu-v02-release\\evidence\\ui-startup-langpick\\test_bmb_ui_startup.exe"]
+
+
+exit_code=0

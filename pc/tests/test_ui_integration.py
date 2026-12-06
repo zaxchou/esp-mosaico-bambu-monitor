@@ -670,6 +670,42 @@ def language_first_boot(s: Session):
 language_first_boot.env = {"BMB_SIM_LANG": "fresh"}
 
 
+def cloud_pairing(s: Session):
+    s.tap("set_btn", "set_open")
+    s.tap("set_cloud_btn", "set_cloud")
+    s.check("cloud page starts idle", lambda value:
+            value["page"] == 7 and
+            value["text"].get("cloud_account_lbl") == "账号  未登录" and
+            value["text"].get("cloud_status_lbl") == "未登录")
+    s.screenshot("cloud-idle")
+    s.tap("cloud_edit_btn", "cloud_edit")
+    key_names = {".": "dot", "@": "at"}
+    for key in "u@x.com":
+        name = key_names.get(key, key)
+        s.tap("pad_k_" + name, "pad_" + name)
+    s.check("email typed on pad", lambda value:
+            value["page"] == 2 and value["text"].get("pad_field") == "u@x.com")
+    s.tap("pad_k_ok", "pad_ok")
+    s.check("account stored on cloud page", lambda value:
+            value["page"] == 7 and
+            value["text"].get("cloud_account_lbl") == "账号  u@x.com")
+    s.screenshot("cloud-account")
+    s.tap("cloud_login_btn", "cloud_login")
+    s.check("verifyCode flow auto-opens the code pad", lambda value:
+            value["page"] == 2 and
+            value["text"].get("pad_title") == "输入验证码")
+    s.screenshot("cloud-code-pad")
+    for digit in "123456":
+        s.tap("pad_k_" + digit, "pad_" + digit)
+    s.tap("pad_k_ok", "pad_ok")
+    s.check("cloud pairing completes with device name", lambda value:
+            value["page"] == 7 and
+            value["text"].get("cloud_status_lbl") == "设备  CloudPrinter")
+    s.screenshot("cloud-connected")
+    s.tap("cloud_back_btn", "cloud_back")
+    s.check("settings reachable after pairing", lambda value: value["page"] == 1)
+
+
 def language_switch(s: Session):
     s.check("zh default state line", lambda value:
             value["text"].get("state_lbl") == "状态  空闲")
@@ -762,7 +798,8 @@ def main() -> int:
              ("command-lifecycle", {"gcode_state": "IDLE", "print_error": 0}, command_lifecycle),
              ("reviewed-regressions", {"gcode_state": "IDLE", "print_error": 0}, reviewed_regressions),
              ("language-switch", {"gcode_state": "IDLE", "print_error": 0}, language_switch),
-             ("language-first-boot", {"gcode_state": "IDLE", "print_error": 0}, language_first_boot)]
+             ("language-first-boot", {"gcode_state": "IDLE", "print_error": 0}, language_first_boot),
+             ("cloud-pairing", {"gcode_state": "IDLE", "print_error": 0}, cloud_pairing)]
     if args.selected_cases:
         unknown = set(args.selected_cases) - {name for name, _, _ in cases}
         if unknown:

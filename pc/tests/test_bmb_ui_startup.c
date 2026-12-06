@@ -34,7 +34,7 @@ static unsigned checks, groups;
     } \
 } while (0)
 
-enum { MAX_COMPONENTS = 96, MAX_TIMERS = 4, TEXT_CAPACITY = 192 };
+enum { MAX_COMPONENTS = 256, MAX_TIMERS = 4, TEXT_CAPACITY = 256 };
 typedef enum { SET_TEXT, SET_VISIBLE, SET_VALUE, SET_COLOR } setter_kind_t;
 typedef struct {
     gsp_component_key_t key;
@@ -229,6 +229,48 @@ bool bmb_config_lang_save(uint8_t lang)
     ++lang_saves;
     last_saved_lang = lang;
     return true;
+}
+uint8_t bmb_config_mode_saved;
+bool bmb_config_mode_load(uint8_t *mode)
+{
+    *mode = bmb_config_mode_saved;
+    return true;
+}
+bool bmb_config_mode_save(uint8_t mode)
+{
+    bmb_config_mode_saved = mode;
+    return true;
+}
+static bmb_cloud_pairing_t saved_cloud;
+bool bmb_config_cloud_load(bmb_cloud_pairing_t *cloud)
+{
+    *cloud = saved_cloud;
+    return saved_cloud.valid;
+}
+bool bmb_config_cloud_save(const bmb_cloud_pairing_t *cloud)
+{
+    saved_cloud = *cloud;
+    return true;
+}
+static unsigned cloud_logins, cloud_codes;
+void bmb_cloud_init(bmb_state_t *model)
+{
+    (void)model;
+}
+void bmb_cloud_pair_start(const char *account, const char *password)
+{
+    ++cloud_logins;
+    (void)account;
+    (void)password;
+}
+void bmb_cloud_code_submit(const char *code)
+{
+    ++cloud_codes;
+    (void)code;
+}
+void bmb_cloud_tick(void)
+{
+    /* Host fake stays idle: the harness never starts a pairing job. */
 }
 bool bmb_link_restart(bmb_state_t *state)
 {
