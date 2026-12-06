@@ -1,9 +1,9 @@
 IDF LOW-NOISE BUILD: OK
-run_id: 20261203-213401-build-33736
-duration_seconds: 103.8
+run_id: 20261207-072110-build-12548
+duration_seconds: 58.3
 exit_code: 0
 target: esp32s31
-warnings: 2
-artifact: C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\build\bambu_monitor.bin (2004224 bytes)
-log: C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\.codex-runs\idf-low-noise-build\20261203-213401-build-33736\raw.log
-result: C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\.codex-runs\idf-low-noise-build\20261203-213401-build-33736\result.json
+warnings: 3
+artifact: C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\build\bambu_monitor.bin (2043616 bytes)
+log: C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\.codex-runs\idf-low-noise-build\20261207-072110-build-12548\raw.log
+result: C:\Users\zeroz\esp\work\bambu-v02-release\projects\bambu_monitor\.codex-runs\idf-low-noise-build\20261207-072110-build-12548\result.json

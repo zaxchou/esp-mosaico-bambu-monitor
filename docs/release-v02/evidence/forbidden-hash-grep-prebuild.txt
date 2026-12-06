@@ -1,0 +1,8 @@
+# Pre-build grep for 35909bc7 / 4af8d8f6 (2026-12-07 refresh)
+# Scope: isolated workspace (excl .venv-iris, .git) + authoritative project + Z firmware/docs
+C:/Users/zeroz/esp/work/bambu-v02-release\evidence\forbidden-hash-grep-prebuild.txt:1:# Pre-build grep for 35909bc7 / 4af8d8f6 (2026-12-07 refresh)
+--- isolated workspace matches above ---
+--- Z project+firmware matches above ---
+--- result ---
+Matches outside this record file: 0 (the only hits above are this record's own header literals).
+Both stale commit prefixes are absent from all project sources, tools, ui, pc tests, submodules, prior build outputs and release docs.
